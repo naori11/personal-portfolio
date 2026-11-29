@@ -166,6 +166,42 @@ export function AboutSection() {
             {/* Timeline line */}
             <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--outline-variant)]/20"></div>
 
+            {/* Entry 0: Upcoming Role */}
+            <motion.div
+              className="relative pl-10"
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.5, delay: 0.05 }}
+            >
+              <motion.div
+                className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[var(--tertiary)] border-4 border-[var(--background)] animate-pulse"
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: 0.15 }}
+              />
+              <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h3 className="text-xl font-bold text-[var(--foreground)]">
+                    Upcoming Role
+                  </h3>
+                  {/*<span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-sm bg-[var(--tertiary)]/10 text-[var(--tertiary)] border border-[var(--tertiary)]/30">
+                    Upcoming
+                  </span>*/}
+                </div>
+                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
+                  STARTING 2027
+                </span>
+              </div>
+              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
+                I AM EMPLOYED NEXT YEAR
+              </div>
+              <p className="text-[var(--secondary)]/80 italic text-sm leading-relaxed max-w-xl">
+                Details soon!
+              </p>
+            </motion.div>
+
             {/* Entry 1: Backend Developer (Apprenticeship) */}
             <motion.div
               className="relative pl-10"
@@ -186,7 +222,7 @@ export function AboutSection() {
                   Backend Developer (Apprenticeship)
                 </h3>
                 <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
-                  JUNE 2026 — PRESENT
+                  JUN 2026 — AUG 2026
                 </span>
               </div>
               <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
