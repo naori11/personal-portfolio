@@ -299,7 +299,7 @@ export function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto pt-20 sm:pt-28"
+      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto pt-4 sm:pt-6"
     >
       {/* Hero Section */}
       <motion.header

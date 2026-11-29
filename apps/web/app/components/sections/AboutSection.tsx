@@ -43,7 +43,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto overflow-x-hidden pt-20 sm:pt-28"
+      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto overflow-x-hidden pt-4 sm:pt-6"
     >
       {/* Hero / Narrative Bio Section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-32 items-end">
