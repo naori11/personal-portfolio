@@ -48,7 +48,9 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
               onClick={(e) => {
                 e.preventDefault();
                 const targetId = project.projectsHref.replace("#", "");
-                document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                document
+                  .getElementById(targetId)
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
               className="font-bold text-[var(--foreground)] underline decoration-[var(--outline-variant)] underline-offset-4 hover:decoration-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)]"
             >

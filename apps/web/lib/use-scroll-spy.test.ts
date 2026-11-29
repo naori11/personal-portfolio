@@ -49,9 +49,7 @@ describe("useScrollSpy", () => {
   });
 
   it("observes all provided section elements", () => {
-    renderHook(() =>
-      useScrollSpy(["home", "projects", "about", "contact"]),
-    );
+    renderHook(() => useScrollSpy(["home", "projects", "about", "contact"]));
     expect(mockObserve).toHaveBeenCalledTimes(4);
   });
 

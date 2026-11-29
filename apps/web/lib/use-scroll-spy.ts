@@ -57,8 +57,7 @@ export function useScrollSpy(sectionIds: string[]) {
         if (
           lastId &&
           document.body.offsetHeight > window.innerHeight &&
-          window.innerHeight + window.scrollY >=
-            document.body.offsetHeight - 50
+          window.innerHeight + window.scrollY >= document.body.offsetHeight - 50
         ) {
           best = lastId;
         }

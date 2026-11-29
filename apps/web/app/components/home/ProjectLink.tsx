@@ -11,7 +11,9 @@ export function ProjectLink({ project }: ProjectLinkProps) {
       onClick={(e) => {
         e.preventDefault();
         const targetId = project.href.replace("#", "");
-        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document
+          .getElementById(targetId)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
       className="group block border-t border-[var(--outline-variant)]/30 py-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--background)]"
     >
