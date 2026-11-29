@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { FeaturedProjectData } from "./home-content";
 
 interface FeaturedProjectProps {
@@ -44,12 +43,17 @@ export function FeaturedProject({ project }: FeaturedProjectProps) {
             >
               View repository
             </a>
-            <Link
+            <a
               href={project.projectsHref}
+              onClick={(e) => {
+                e.preventDefault();
+                const targetId = project.projectsHref.replace("#", "");
+                document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
               className="font-bold text-[var(--foreground)] underline decoration-[var(--outline-variant)] underline-offset-4 hover:decoration-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)]"
             >
               All projects
-            </Link>
+            </a>
           </div>
         </div>
       </div>

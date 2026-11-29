@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { fadeInUp, staggerContainer, springs, easings } from "../../lib/motion";
-import { getTechBadgeStyle } from "../../lib/tech-badges";
-import { useTheme } from "../../components/ThemeProvider";
+import { fadeInUp, staggerContainer, easings } from "../../../lib/motion";
+import { getTechBadgeStyle } from "../../../lib/tech-badges";
+import { useTheme } from "../../../components/ThemeProvider";
 
 interface ScreenshotObject {
   src: string;
@@ -261,7 +260,7 @@ const projects: Project[] = [
   },
 ];
 
-export default function ProjectsPage() {
+export function ProjectsSection() {
   const { theme } = useTheme();
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const [selectedImage, setSelectedImage] = useState<number>(0);
@@ -298,18 +297,23 @@ export default function ProjectsPage() {
   };
 
   return (
-    <main className="pt-24 sm:pt-32 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
+    <section
+      id="projects"
+      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto pt-20 sm:pt-28"
+    >
       {/* Hero Section */}
       <motion.header
         className="mb-20 max-w-3xl"
         initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
         transition={{ duration: 0.6, ease: easings.easeOutExpo }}
       >
         <motion.div
           className="flex items-center gap-3 mb-4"
           initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           <motion.span
@@ -324,7 +328,8 @@ export default function ProjectsPage() {
         <motion.h1
           className="font-[family-name:var(--font-space-grotesk)] text-3xl sm:text-5xl md:text-7xl font-bold text-[var(--foreground)] tracking-tighter mb-6"
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.3, ease: easings.easeOutExpo }}
         >
           Things I&apos;ve{" "}
@@ -333,7 +338,8 @@ export default function ProjectsPage() {
         <motion.p
           className="text-base sm:text-lg text-[var(--secondary)] leading-relaxed max-w-2xl"
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.5, ease: easings.easeOutExpo }}
         >
           From hardware-integrated IoT systems to automated deployment
@@ -474,46 +480,6 @@ export default function ProjectsPage() {
             </div>
           </motion.div>
         ))}
-      </motion.section>
-
-      {/* CTA Section */}
-      <motion.section
-        className="mt-16 sm:mt-32 p-6 sm:p-12 bg-[var(--surface-container-low)] border border-[var(--outline-variant)]/15 rounded-sm relative overflow-hidden"
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.6, ease: easings.easeOutExpo }}
-      >
-        <div className="absolute -right-16 -bottom-16 opacity-5 pointer-events-none">
-          <span
-            className="material-symbols-outlined text-[300px]"
-            style={{ fontVariationSettings: "'FILL' 1" }}
-          >
-            terminal
-          </span>
-        </div>
-        <div className="relative z-10 max-w-xl">
-          <h2 className="font-[family-name:var(--font-space-grotesk)] text-2xl sm:text-4xl font-bold text-[var(--foreground)] mb-4 tracking-tight">
-            Want to work together?
-          </h2>
-          <p className="text-[var(--secondary)] mb-8">
-            I&apos;m always interested in projects involving cloud
-            infrastructure, backend development, or IoT systems. Let&apos;s
-            talk.
-          </p>
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: "spring", ...springs.snappy }}
-          >
-            <Link
-              href="/contact"
-              className="inline-block bg-gradient-to-r from-[var(--primary)] to-[var(--primary-container)] text-[var(--on-primary)] px-6 sm:px-8 py-2.5 sm:py-3 font-[family-name:var(--font-jetbrains-mono)] font-bold text-xs sm:text-sm tracking-widest uppercase rounded-lg hover:shadow-[0_0_20px_var(--primary-shadow-strong)] transition-all"
-            >
-              Get in Touch
-            </Link>
-          </motion.div>
-        </div>
       </motion.section>
 
       {/* Screenshot Gallery Modal */}
@@ -700,6 +666,6 @@ export default function ProjectsPage() {
           </motion.div>
         )}
       </AnimatePresence>
-    </main>
+    </section>
   );
 }

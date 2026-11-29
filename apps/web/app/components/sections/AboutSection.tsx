@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { easings } from "../../lib/motion";
-import { getTechBadgeStyle } from "../../lib/tech-badges";
-import { useTheme } from "../../components/ThemeProvider";
+import { easings } from "../../../lib/motion";
+import { getTechBadgeStyle } from "../../../lib/tech-badges";
+import { useTheme } from "../../../components/ThemeProvider";
 
 const techCategories = [
   {
@@ -37,23 +37,28 @@ const techCategories = [
   },
 ];
 
-export default function AboutPage() {
+export function AboutSection() {
   const { theme } = useTheme();
 
   return (
-    <main className="pt-24 sm:pt-32 pb-12 sm:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto overflow-x-hidden">
+    <section
+      id="about"
+      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto overflow-x-hidden pt-20 sm:pt-28"
+    >
       {/* Hero / Narrative Bio Section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-32 items-end">
         <motion.div
           className="lg:col-span-8"
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, ease: easings.easeOutExpo }}
         >
           <motion.div
             className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm tracking-widest mb-4 uppercase"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             About Me // Biography
@@ -61,7 +66,8 @@ export default function AboutPage() {
           <motion.h1
             className="font-[family-name:var(--font-space-grotesk)] text-3xl sm:text-6xl md:text-8xl font-black tracking-tighter leading-none mb-8"
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{
               duration: 0.6,
               delay: 0.3,
@@ -76,7 +82,8 @@ export default function AboutPage() {
           <motion.div
             className="space-y-6 text-[var(--secondary)] text-base sm:text-lg leading-relaxed max-w-2xl"
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{
               duration: 0.6,
               delay: 0.5,
@@ -106,7 +113,8 @@ export default function AboutPage() {
         <motion.div
           className="lg:col-span-4 hidden lg:block"
           initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.4, ease: easings.easeOutExpo }}
         >
           <div className="bg-[var(--surface-container-low)] p-1 rounded-lg">
@@ -582,6 +590,6 @@ export default function AboutPage() {
           </div>
         </div>
       </motion.section>
-    </main>
+    </section>
   );
 }
