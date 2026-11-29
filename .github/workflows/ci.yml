@@ -32,11 +32,8 @@ jobs:
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
-      - name: Clean up for Oryx build
-        run: |
-          mv package.json package.json.bak
-          mv pnpm-lock.yaml pnpm-lock.yaml.bak
-          rm -rf apps/api/node_modules apps/api/package-lock.json
+      - name: Prepare API for Azure Static Web Apps
+        run: pnpm --filter ./apps/api deploy --prod --legacy apps/api-deploy
 
       - name: Deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
@@ -45,5 +42,6 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
           app_location: "apps/web/out"
-          api_location: "apps/api"
+          api_location: "apps/api-deploy"
           skip_app_build: true
+          skip_api_build: true
