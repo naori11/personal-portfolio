@@ -3,12 +3,16 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { Navbar } from "./Navbar";
 import { ThemeProvider } from "./ThemeProvider";
 
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/projects",
+// Mock the scroll-spy hook
+vi.mock("../lib/use-scroll-spy", () => ({
+  useScrollSpy: () => ({
+    activeSection: "home",
+    scrollToSection: vi.fn(),
+  }),
 }));
 
 describe("Navbar", () => {
-  it("renders navigation brand and main desktop routes", () => {
+  it("renders navigation brand and main desktop nav items", () => {
     render(
       <ThemeProvider>
         <Navbar />
@@ -16,10 +20,11 @@ describe("Navbar", () => {
     );
 
     expect(screen.getByText("JUVAN.TECH")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Projects" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "About" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Contact" })).toBeInTheDocument();
+    // Nav items are now <a> tags, not <Link> role="link" — query by text
+    expect(screen.getByText("Home")).toBeInTheDocument();
+    expect(screen.getByText("Projects")).toBeInTheDocument();
+    expect(screen.getByText("About")).toBeInTheDocument();
+    expect(screen.getByText("Contact")).toBeInTheDocument();
   });
 
   it("toggles mobile menu when clicking menu button", () => {
@@ -49,12 +54,10 @@ describe("Navbar", () => {
     const themeButton = screen.getByLabelText(/toggle theme/i);
     expect(themeButton).toBeInTheDocument();
 
-    // Defaults to dark theme -> icon says light_mode
     expect(screen.getByText("light_mode")).toBeInTheDocument();
 
     fireEvent.click(themeButton);
 
-    // Switched to light theme -> icon says dark_mode
     expect(screen.getByText("dark_mode")).toBeInTheDocument();
   });
 });

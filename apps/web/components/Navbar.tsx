@@ -1,18 +1,22 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { navContainer, navItem } from "../lib/motion";
 import { useState } from "react";
 import { useTheme } from "./ThemeProvider";
+import { useScrollSpy } from "../lib/use-scroll-spy";
 
 export function Navbar() {
-  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
-  const isActive = (path: string) => pathname === path;
+  const { activeSection, scrollToSection } = useScrollSpy([
+    "home",
+    "projects",
+    "about",
+    "contact",
+  ]);
+  const isActive = (id: string) => activeSection === id;
 
   return (
     <motion.nav
@@ -24,28 +28,36 @@ export function Navbar() {
       <div className="flex justify-between items-center px-4 sm:px-8 py-4 max-w-7xl mx-auto">
         {/* Branding - Left */}
         <motion.div variants={navItem}>
-          <Link
-            href="/"
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("home");
+            }}
             className="text-lg sm:text-xl font-black tracking-tighter text-[var(--primary)] uppercase font-[family-name:var(--font-space-grotesk)]"
           >
             JUVAN.TECH
-          </Link>
+          </a>
         </motion.div>
 
         {/* Navigation Links - Desktop */}
         <div className="hidden md:flex items-center gap-8 font-[family-name:var(--font-space-grotesk)] font-bold tracking-tight">
           <motion.div variants={navItem} className="relative">
-            <Link
-              href="/"
+            <a
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("home");
+              }}
               className={
-                isActive("/")
+                isActive("home")
                   ? "text-[var(--primary)] pb-1"
                   : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
               }
             >
               Home
-            </Link>
-            {isActive("/") && (
+            </a>
+            {isActive("home") && (
               <motion.div
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
                 layoutId="navbar-indicator"
@@ -54,17 +66,21 @@ export function Navbar() {
             )}
           </motion.div>
           <motion.div variants={navItem} className="relative">
-            <Link
-              href="/projects"
+            <a
+              href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("projects");
+              }}
               className={
-                isActive("/projects")
+                isActive("projects")
                   ? "text-[var(--primary)] pb-1"
                   : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
               }
             >
               Projects
-            </Link>
-            {isActive("/projects") && (
+            </a>
+            {isActive("projects") && (
               <motion.div
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
                 layoutId="navbar-indicator"
@@ -73,17 +89,21 @@ export function Navbar() {
             )}
           </motion.div>
           <motion.div variants={navItem} className="relative">
-            <Link
-              href="/about"
+            <a
+              href="#about"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("about");
+              }}
               className={
-                isActive("/about")
+                isActive("about")
                   ? "text-[var(--primary)] pb-1"
                   : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
               }
             >
               About
-            </Link>
-            {isActive("/about") && (
+            </a>
+            {isActive("about") && (
               <motion.div
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
                 layoutId="navbar-indicator"
@@ -92,17 +112,21 @@ export function Navbar() {
             )}
           </motion.div>
           <motion.div variants={navItem} className="relative">
-            <Link
-              href="/contact"
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("contact");
+              }}
               className={
-                isActive("/contact")
+                isActive("contact")
                   ? "text-[var(--primary)] pb-1"
                   : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
               }
             >
               Contact
-            </Link>
-            {isActive("/contact") && (
+            </a>
+            {isActive("contact") && (
               <motion.div
                 className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
                 layoutId="navbar-indicator"
@@ -165,34 +189,50 @@ export function Navbar() {
             className="md:hidden bg-[var(--background)]/95 backdrop-blur-xl border-t border-[var(--outline-variant)]/15"
           >
             <div className="flex flex-col px-4 py-4 gap-4 font-[family-name:var(--font-space-grotesk)] font-bold">
-              <Link
-                href="/"
-                className={`py-2 px-4 rounded transition-colors ${isActive("/") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={() => setMobileMenuOpen(false)}
+              <a
+                href="#home"
+                className={`py-2 px-4 rounded transition-colors ${isActive("home") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("home");
+                  setMobileMenuOpen(false);
+                }}
               >
                 Home
-              </Link>
-              <Link
-                href="/projects"
-                className={`py-2 px-4 rounded transition-colors ${isActive("/projects") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={() => setMobileMenuOpen(false)}
+              </a>
+              <a
+                href="#projects"
+                className={`py-2 px-4 rounded transition-colors ${isActive("projects") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("projects");
+                  setMobileMenuOpen(false);
+                }}
               >
                 Projects
-              </Link>
-              <Link
-                href="/about"
-                className={`py-2 px-4 rounded transition-colors ${isActive("/about") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={() => setMobileMenuOpen(false)}
+              </a>
+              <a
+                href="#about"
+                className={`py-2 px-4 rounded transition-colors ${isActive("about") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("about");
+                  setMobileMenuOpen(false);
+                }}
               >
                 About
-              </Link>
-              <Link
-                href="/contact"
-                className={`py-2 px-4 rounded transition-colors ${isActive("/contact") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={() => setMobileMenuOpen(false)}
+              </a>
+              <a
+                href="#contact"
+                className={`py-2 px-4 rounded transition-colors ${isActive("contact") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("contact");
+                  setMobileMenuOpen(false);
+                }}
               >
                 Contact
-              </Link>
+              </a>
             </div>
           </motion.div>
         )}
