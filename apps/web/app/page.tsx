@@ -6,6 +6,9 @@ import { ClosingCta } from "./components/home/ClosingCta";
 import { HeroIntro } from "./components/home/HeroIntro";
 import { ResumeModal } from "./components/home/ResumeModal";
 import { SelectedWork } from "./components/home/SelectedWork";
+import { ProjectsSection } from "./components/sections/ProjectsSection";
+import { AboutSection } from "./components/sections/AboutSection";
+import { ContactSection } from "./components/sections/ContactSection";
 
 export default function HomePage() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
@@ -18,10 +21,17 @@ export default function HomePage() {
 
   return (
     <main className="overflow-x-hidden">
-      <HeroIntro onOpenResume={openResume} />
-      <SelectedWork />
-      <Capabilities />
-      <ClosingCta onOpenResume={openResume} />
+      <section id="home">
+        <HeroIntro onOpenResume={openResume} />
+        <SelectedWork />
+        <Capabilities />
+        <ClosingCta onOpenResume={openResume} />
+      </section>
+
+      <ProjectsSection />
+      <AboutSection />
+      <ContactSection />
+
       <ResumeModal
         open={isResumeOpen}
         onClose={() => setIsResumeOpen(false)}

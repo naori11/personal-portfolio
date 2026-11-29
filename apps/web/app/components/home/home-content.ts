@@ -51,7 +51,7 @@ export const featuredProject: FeaturedProjectData = {
     "Azure Static Web Apps",
   ],
   repositoryUrl: "https://github.com/naori11/personal-portfolio",
-  projectsHref: "/projects",
+  projectsHref: "#projects",
   pipeline: [
     {
       label: "Push to main",
@@ -74,14 +74,14 @@ export const supportingProjects: readonly SupportingProjectData[] = [
     title: "KidSync: Smart RFID Security",
     summary:
       "An RFID verification system connecting ESP32 and RC522 hardware with a Flutter and Supabase application.",
-    href: "/projects",
+    href: "#projects",
   },
   {
     category: "Backend application",
     title: "Coffeetory POS",
     summary:
       "A PHP and MySQL inventory system for product tracking and small-retail sales operations.",
-    href: "/projects",
+    href: "#projects",
   },
 ];
 

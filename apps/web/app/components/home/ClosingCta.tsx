@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 interface ClosingCtaProps {
   onOpenResume: (trigger: HTMLButtonElement) => void;
 }
@@ -20,12 +18,18 @@ export function ClosingCta({ onOpenResume }: ClosingCtaProps) {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-          <Link
-            href="/contact"
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              document
+                .getElementById("contact")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
             className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-6 font-bold text-[var(--on-primary)] transition-colors hover:bg-[var(--primary-fixed)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
           >
             Start a conversation
-          </Link>
+          </a>
           <button
             type="button"
             onClick={(event) => onOpenResume(event.currentTarget)}

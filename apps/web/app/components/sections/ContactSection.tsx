@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { springs, easings } from "../../lib/motion";
+import { springs, easings } from "../../../lib/motion";
 
 function SubmitButton({ pending }: { pending: boolean }) {
   return (
@@ -27,7 +27,7 @@ function SubmitButton({ pending }: { pending: boolean }) {
   );
 }
 
-export default function ContactPage() {
+export function ContactSection() {
   const [submitState, setSubmitState] = useState<"idle" | "success" | "error">(
     "idle",
   );
@@ -76,18 +76,23 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="pt-24 sm:pt-32 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto">
+    <section
+      id="contact"
+      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto pt-4 sm:pt-6"
+    >
       {/* Header Section */}
       <motion.header
         className="mb-16"
         initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
         transition={{ duration: 0.6, ease: easings.easeOutExpo }}
       >
         <motion.div
           className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface-container-highest)] text-[var(--tertiary)] mb-6"
           initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           <span className="text-[10px] font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">
@@ -97,7 +102,8 @@ export default function ContactPage() {
         <motion.h1
           className="text-3xl sm:text-5xl md:text-7xl font-[family-name:var(--font-space-grotesk)] font-bold tracking-tighter text-[var(--foreground)] mb-4"
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.3, ease: easings.easeOutExpo }}
         >
           Get in <span className="text-[var(--primary)]">Touch</span>
@@ -105,7 +111,8 @@ export default function ContactPage() {
         <motion.p
           className="text-[var(--secondary)] max-w-2xl text-base sm:text-lg"
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.5, ease: easings.easeOutExpo }}
         >
           Want to discuss a project, ask about my work, or just talk tech? Send
@@ -118,7 +125,8 @@ export default function ContactPage() {
         <motion.section
           className="bg-[var(--surface-container-low)] rounded-lg p-4 sm:p-8 md:p-12 relative overflow-hidden"
           initial={{ opacity: 0, x: -40 }}
-          animate={{ opacity: 1, x: 0 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2, ease: easings.easeOutExpo }}
         >
           {/* Decorative background elements */}
@@ -215,7 +223,8 @@ export default function ContactPage() {
         <motion.div
           className="space-y-8"
           initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.4, ease: easings.easeOutExpo }}
         >
           {/* Communication Graphic (Glass Panel) */}
@@ -303,6 +312,6 @@ export default function ContactPage() {
           </div>
         </motion.div>
       </div>
-    </main>
+    </section>
   );
 }

@@ -172,3 +172,13 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--surface-variant) var(--background);
 }
+
+/* Single-page scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Offset for fixed navbar when scrolling to hash targets */
+.scroll-mt-20 {
+  scroll-margin-top: 5rem; /* 80px — matches navbar height */
+}

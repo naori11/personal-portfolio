@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { fadeInUp, staggerContainer, easings } from "../../../lib/motion";
 import { heroStack } from "./home-content";
@@ -45,12 +44,18 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/projects"
+            <a
+              href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                document
+                  .getElementById("projects")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
               className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-6 font-bold text-[var(--on-primary)] transition-colors hover:bg-[var(--primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
             >
               View projects
-            </Link>
+            </a>
             <button
               type="button"
               onClick={(event) => onOpenResume(event.currentTarget)}

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { SupportingProjectData } from "./home-content";
 
 interface ProjectLinkProps {
@@ -7,8 +6,15 @@ interface ProjectLinkProps {
 
 export function ProjectLink({ project }: ProjectLinkProps) {
   return (
-    <Link
+    <a
       href={project.href}
+      onClick={(e) => {
+        e.preventDefault();
+        const targetId = project.href.replace("#", "");
+        document
+          .getElementById(targetId)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }}
       className="group block border-t border-[var(--outline-variant)]/30 py-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--background)]"
     >
       <article className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -30,6 +36,6 @@ export function ProjectLink({ project }: ProjectLinkProps) {
           →
         </span>
       </article>
-    </Link>
+    </a>
   );
 }

@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { easings } from "../../lib/motion";
-import { getTechBadgeStyle } from "../../lib/tech-badges";
-import { useTheme } from "../../components/ThemeProvider";
+import { easings } from "../../../lib/motion";
+import { getTechBadgeStyle } from "../../../lib/tech-badges";
+import { useTheme } from "../../../components/ThemeProvider";
 
 const techCategories = [
   {
@@ -37,23 +37,28 @@ const techCategories = [
   },
 ];
 
-export default function AboutPage() {
+export function AboutSection() {
   const { theme } = useTheme();
 
   return (
-    <main className="pt-24 sm:pt-32 pb-12 sm:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto overflow-x-hidden">
+    <section
+      id="about"
+      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto overflow-x-hidden pt-4 sm:pt-6"
+    >
       {/* Hero / Narrative Bio Section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-32 items-end">
         <motion.div
           className="lg:col-span-8"
           initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.6, ease: easings.easeOutExpo }}
         >
           <motion.div
             className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm tracking-widest mb-4 uppercase"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             About Me // Biography
@@ -61,7 +66,8 @@ export default function AboutPage() {
           <motion.h1
             className="font-[family-name:var(--font-space-grotesk)] text-3xl sm:text-6xl md:text-8xl font-black tracking-tighter leading-none mb-8"
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{
               duration: 0.6,
               delay: 0.3,
@@ -76,7 +82,8 @@ export default function AboutPage() {
           <motion.div
             className="space-y-6 text-[var(--secondary)] text-base sm:text-lg leading-relaxed max-w-2xl"
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{
               duration: 0.6,
               delay: 0.5,
@@ -106,7 +113,8 @@ export default function AboutPage() {
         <motion.div
           className="lg:col-span-4 hidden lg:block"
           initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.4, ease: easings.easeOutExpo }}
         >
           <div className="bg-[var(--surface-container-low)] p-1 rounded-lg">
@@ -158,6 +166,42 @@ export default function AboutPage() {
             {/* Timeline line */}
             <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--outline-variant)]/20"></div>
 
+            {/* Entry 0: Upcoming Role */}
+            <motion.div
+              className="relative pl-10"
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.5, delay: 0.05 }}
+            >
+              <motion.div
+                className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[var(--tertiary)] border-4 border-[var(--background)] animate-pulse"
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: 0.15 }}
+              />
+              <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h3 className="text-xl font-bold text-[var(--foreground)]">
+                    Upcoming Role
+                  </h3>
+                  {/*<span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-sm bg-[var(--tertiary)]/10 text-[var(--tertiary)] border border-[var(--tertiary)]/30">
+                    Upcoming
+                  </span>*/}
+                </div>
+                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
+                  STARTING 2027
+                </span>
+              </div>
+              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
+                I AM EMPLOYED NEXT YEAR
+              </div>
+              <p className="text-[var(--secondary)]/80 italic text-sm leading-relaxed max-w-xl">
+                Details soon!
+              </p>
+            </motion.div>
+
             {/* Entry 1: Backend Developer (Apprenticeship) */}
             <motion.div
               className="relative pl-10"
@@ -178,7 +222,7 @@ export default function AboutPage() {
                   Backend Developer (Apprenticeship)
                 </h3>
                 <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
-                  JUNE 2026 — PRESENT
+                  JUN 2026 — AUG 2026
                 </span>
               </div>
               <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
@@ -582,6 +626,6 @@ export default function AboutPage() {
           </div>
         </div>
       </motion.section>
-    </main>
+    </section>
   );
 }
