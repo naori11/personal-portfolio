@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "appRoot": "C:\\Projects\\personal-portfolio\\apps\\web",
+  "repoRoot": "C:\\Projects\\personal-portfolio",
+  "contextRoot": "C:\\Projects\\personal-portfolio",
+  "sessionRoot": "C:\\Projects\\personal-portfolio\\apps\\web\\.impeccable\\live",
+  "productPath": "C:\\Projects\\personal-portfolio\\PRODUCT.md",
+  "designPath": null,
+  "resolvedFrom": "cwd"
+}
