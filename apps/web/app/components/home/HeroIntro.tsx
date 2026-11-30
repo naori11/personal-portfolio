@@ -2,6 +2,9 @@
 
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "cn";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { fadeInUp, staggerContainer, easings } from "../../../lib/motion";
 import { heroStack } from "./home-content";
 import { TerminalPreview } from "./TerminalPreview";
@@ -15,66 +18,75 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
   const { theme } = useTheme();
 
   return (
-    <section className="relative isolate overflow-hidden px-4 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
+    <div className="relative isolate overflow-hidden px-4 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] opacity-30 [background-image:radial-gradient(circle_at_1px_1px,var(--outline-variant)_1px,transparent_0)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] opacity-30 [background-image:radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
 
       <motion.div
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
-        className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10"
+        className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10"
       >
         <motion.div variants={fadeInUp} className="lg:col-span-7">
-          <p className="mb-5 font-[family-name:var(--font-jetbrains-mono)] text-xs uppercase tracking-[0.22em] text-[var(--tertiary)]">
+          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
             Backend engineer / DevOps builder
           </p>
-          <h1 className="max-w-4xl font-[family-name:var(--font-space-grotesk)] text-5xl font-black leading-[0.96] tracking-[-0.055em] text-[var(--foreground)] sm:text-6xl lg:text-7xl xl:text-8xl">
+          <h1 className="max-w-4xl font-heading text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.02] tracking-tight text-foreground text-balance">
             Backend systems.{" "}
-            <span className="block text-[var(--primary)]">
-              Reliable delivery.
-            </span>
+            <span className="block text-primary">Reliable delivery.</span>
           </h1>
-          <p className="mt-7 max-w-2xl text-base leading-8 text-[var(--secondary)] sm:text-lg">
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             I build backend applications and the delivery workflows that move
             them from development to production. My work spans integrations,
             deployment automation, cloud infrastructure, and connected systems.
           </p>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
               href="#projects"
               onClick={(e) => {
                 e.preventDefault();
-                document
-                  .getElementById("projects")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                const prefersReducedMotion = window.matchMedia?.(
+                  "(prefers-reduced-motion: reduce)",
+                )?.matches;
+                document.getElementById("projects")?.scrollIntoView({
+                  behavior: prefersReducedMotion ? "auto" : "smooth",
+                  block: "start",
+                });
               }}
-              className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-6 font-bold text-[var(--on-primary)] transition-colors hover:bg-[var(--primary-container)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "min-h-11 px-6 text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary-hover",
+              )}
             >
               View projects
             </a>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
+              className="min-h-11 px-6 text-sm font-semibold"
               onClick={(event) => onOpenResume(event.currentTarget)}
-              className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[var(--outline-variant)]/70 px-6 font-bold text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tertiary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
             >
               View resume
-            </button>
+            </Button>
           </div>
 
-          <ul className="mt-9 flex flex-wrap gap-x-4 gap-y-2 font-[family-name:var(--font-jetbrains-mono)] text-[11px] uppercase tracking-[0.14em] text-[var(--secondary)]/65">
-            {heroStack.map((technology, index) => (
-              <li key={technology} className="flex items-center gap-4">
-                <span>{technology}</span>
-                {index < heroStack.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="h-1 w-1 rounded-full bg-[var(--outline-variant)]"
-                  />
-                )}
+          <ul
+            aria-label="Core technology stack"
+            className="mt-8 flex flex-wrap gap-2"
+          >
+            {heroStack.map((technology) => (
+              <li key={technology}>
+                <Badge
+                  variant="outline"
+                  className="h-auto rounded-none bg-background/90 px-2.5 py-1 font-mono text-xs uppercase tracking-wider text-foreground"
+                >
+                  {technology}
+                </Badge>
               </li>
             ))}
           </ul>
@@ -82,9 +94,9 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
 
         <motion.div
           variants={fadeInUp}
-          className="relative mx-auto w-full max-w-xl lg:col-span-5 lg:translate-y-8"
+          className="relative mx-auto w-full max-w-xl lg:col-span-5"
         >
-          <div className="relative ml-auto aspect-[4/5] w-[88%] overflow-hidden rounded-lg border border-[var(--outline-variant)]/25 bg-[var(--surface-container)]">
+          <div className="relative ml-auto aspect-[4/5] w-[88%] overflow-hidden rounded-none border border-border bg-card">
             <AnimatePresence>
               <motion.div
                 key={theme}
@@ -116,7 +128,7 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
             </AnimatePresence>
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[var(--background)]/75 via-transparent to-transparent transition-colors duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/75 via-transparent to-transparent transition-colors duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
             />
           </div>
           <div className="relative -mt-20 mr-auto w-[92%] sm:-mt-24 sm:w-[78%]">
@@ -124,6 +136,6 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
           </div>
         </motion.div>
       </motion.div>
-    </section>
+    </div>
   );
 }

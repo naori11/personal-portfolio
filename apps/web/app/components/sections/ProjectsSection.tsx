@@ -1,82 +1,115 @@
 "use client";
 
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import { fadeInUp, staggerContainer, easings } from "../../../lib/motion";
-import { getTechBadgeStyle } from "../../../lib/tech-badges";
-import { useTheme } from "../../../components/ThemeProvider";
+import { useEffect, useState, type KeyboardEvent } from "react";
+import {
+  ArrowSquareOutIcon,
+  GithubLogoIcon,
+  ImagesIcon,
+  LockIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { cn } from "cn";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { featuredProject } from "../home/home-content";
 
-interface ScreenshotObject {
+interface ProjectScreenshot {
   src: string;
-  description?: string;
+  description: string;
 }
 
-type Screenshot = string | ScreenshotObject;
+type StatusTone = "emerald" | "cyan" | "amber";
+
+interface ProjectStatusBadgeData {
+  text: string;
+  tone: StatusTone;
+}
 
 interface Project {
+  id: string;
   title: string;
   description: string;
   tech: string[];
-  github: string;
+  github: string | null;
   demo: string | null;
-  screenshots: Screenshot[];
-  offset?: string;
-  inProgress?: boolean;
-  statusBadge?: {
-    text: string;
-    color: "emerald" | "amber" | "cyan";
-  };
+  screenshots: ProjectScreenshot[];
+  statusBadge?: ProjectStatusBadgeData;
 }
 
-function getScreenshotSrc(item: Screenshot | undefined): string {
-  if (!item) return "";
-  return typeof item === "string" ? item : item.src;
-}
+const STATUS_BADGE_CLASSES: Record<StatusTone, string> = {
+  emerald:
+    "border-emerald-700/30 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300",
+  cyan: "border-cyan-700/30 bg-cyan-500/10 text-cyan-800 dark:border-cyan-400/30 dark:bg-cyan-500/15 dark:text-cyan-300",
+  amber:
+    "border-amber-700/30 bg-amber-500/10 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300",
+};
 
-function getScreenshotDescription(
-  item: Screenshot | undefined,
-): string | undefined {
-  if (!item) return undefined;
-  return typeof item === "string" ? undefined : item.description;
-}
-
-const projects: Project[] = [
-  {
-    title: "JUVAN.TECH",
-    statusBadge: {
-      text: "LIVE // ACTIVE DEV",
-      color: "emerald",
-    },
-    description:
-      "My personal portfolio website (this website literally). A Next.js monorepo featuring automated CI/CD. This project serves as a live demo of Infrastructure as Code and CI/CD workflows in a continuous development scenario.",
-    tech: ["NEXT.JS", "TURBOREPO", "AZURE", "GITHUB ACTIONS", "TAILWIND CSS"],
-    github: "https://github.com/naori11/personal-portfolio",
-    demo: "https://www.juvan.tech",
-    screenshots: [
-      {
-        src: "/assets/projects/juvan.tech/homepage.png",
-        description: "Homepage - Terminal-inspired UI",
-      },
-      {
-        src: "/assets/projects/juvan.tech/projects.png",
-        description: "Projects Page - Portfolio Overview",
-      },
-      {
-        src: "/assets/projects/juvan.tech/about.png",
-        description: "About Section - Professional Experience & Skills",
-      },
-      {
-        src: "/assets/projects/juvan.tech/contact.png",
-        description: "Contact Form - Interactive Inquiry System",
-      },
-    ],
+const flagshipProject: Project = {
+  id: "juvan-tech",
+  title: "Cloud Portfolio IaC - JUVAN.TECH",
+  statusBadge: {
+    text: "LIVE // ACTIVE DEV",
+    tone: "emerald",
   },
+  description:
+    "My personal portfolio website (this website literally). A Next.js monorepo featuring automated CI/CD. This project serves as a live demo of Infrastructure as Code and CI/CD workflows in a continuous development scenario.",
+  tech: ["NEXT.JS", "TURBOREPO", "AZURE", "GITHUB ACTIONS", "TAILWIND CSS"],
+  github: "https://github.com/naori11/personal-portfolio",
+  demo: "https://www.juvan.tech",
+  screenshots: [
+    {
+      src: "/assets/projects/juvan.tech/homepage.png",
+      description: "Homepage - Terminal-inspired UI",
+    },
+    {
+      src: "/assets/projects/juvan.tech/projects.png",
+      description: "Projects Page - Portfolio Overview",
+    },
+    {
+      src: "/assets/projects/juvan.tech/about.png",
+      description: "About Section - Professional Experience & Skills",
+    },
+    {
+      src: "/assets/projects/juvan.tech/contact.png",
+      description: "Contact Form - Interactive Inquiry System",
+    },
+  ],
+};
+
+const supportingGridProjects: Project[] = [
   {
+    id: "maas",
     title: "MaaS (Math-as-a-Service)",
     statusBadge: {
       text: "PERSONAL SANDBOX",
-      color: "cyan",
+      tone: "cyan",
     },
     description:
       "A personal SaaS concept project that I built primarily for studying backend development and system design concepts along with DevOps tools. Definitely not intended for commercial use/deployment, but would be deployed in a dedicated server to demonstrate my cloud infrastructure CI/CD workflows.",
@@ -92,7 +125,7 @@ const projects: Project[] = [
       "PROMETHEUS",
       "GRAFANA",
     ],
-    github: "#",
+    github: null,
     demo: null,
     screenshots: [
       {
@@ -118,6 +151,7 @@ const projects: Project[] = [
     ],
   },
   {
+    id: "kidsync",
     title: "KidSync: Smart RFID Security",
     description:
       "A student pickup and drop-off verification system with attendance monitoring, SMS notifications, and an IoT-based Physical Turnstile gate. Uses ESP32 microcontrollers and RC522 scanners synced with a Flutter/Supabase backend.",
@@ -166,9 +200,9 @@ const projects: Project[] = [
         description: "Teacher Dashboard - Class Schedule",
       },
     ],
-    offset: "lg:mt-12",
   },
   {
+    id: "coffeetory",
     title: "Coffeetory POS",
     description:
       "A point-of-sales and inventory management system built using LAMP stack (pure vanilla PHP yes). Also the first system that I developed for a client-based academic thesis project. Will be improved in the near future probably (???).",
@@ -246,426 +280,435 @@ const projects: Project[] = [
     ],
   },
   {
-    inProgress: true,
+    id: "ai-code-reviewer",
     title: "AI Code Reviewer",
+    statusBadge: {
+      text: "In Progress",
+      tone: "amber",
+    },
     description:
       "CLI - based assistant utilizing Google Gemini API and FastAPI to provide real-time pull request feedback. Features Dockerized deployment and GitHub Webhook integration.",
     tech: ["FASTAPI", "GEMINI API", "PYTHON", "GITHUB API", "DOCKER"],
     github: "https://github.com/naori11/code-reviewer",
     demo: null,
-    screenshots: [
-      "https://via.placeholder.com/1200x800/131b2e/cfbdff?text=AI+Reviewer+Screenshot+1",
-      "https://via.placeholder.com/1200x800/131b2e/6bd8cb?text=AI+Reviewer+Screenshot+2",
-    ],
+    screenshots: [],
   },
 ];
 
+const allProjects: Project[] = [flagshipProject, ...supportingGridProjects];
+
+function ProjectStatusBadge({ badge }: { badge: ProjectStatusBadgeData }) {
+  return (
+    <Badge
+      variant="outline"
+      className={cn(
+        "h-auto rounded-none px-2 py-0.5 font-mono text-xs uppercase tracking-wider",
+        STATUS_BADGE_CLASSES[badge.tone],
+      )}
+    >
+      {badge.text}
+    </Badge>
+  );
+}
+
+function ProjectTechBadges({
+  tech,
+  className,
+}: {
+  tech: string[];
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      {tech.map((item) => (
+        <Badge
+          key={item}
+          variant="secondary"
+          className="h-auto rounded-none px-2 py-0.5 font-mono text-xs"
+        >
+          {item}
+        </Badge>
+      ))}
+    </div>
+  );
+}
+
+function ProjectActions({
+  project,
+  onOpenGallery,
+}: {
+  project: Project;
+  onOpenGallery: (projectId: string) => void;
+}) {
+  return (
+    <>
+      {project.github ? (
+        <a
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider",
+          )}
+        >
+          <GithubLogoIcon className="size-4" aria-hidden="true" />
+          GitHub
+        </a>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled
+          className="min-h-11 px-3 font-mono text-xs uppercase tracking-wider disabled:opacity-75"
+        >
+          <LockIcon className="size-4" aria-hidden="true" />
+          Private sandbox
+        </Button>
+      )}
+
+      {project.demo && (
+        <a
+          href={project.demo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider",
+          )}
+        >
+          <ArrowSquareOutIcon className="size-4" aria-hidden="true" />
+          Live Demo
+        </a>
+      )}
+
+      {project.screenshots.length > 0 && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => onOpenGallery(project.id)}
+          className="min-h-11 px-3 font-mono text-xs uppercase tracking-wider"
+        >
+          <ImagesIcon className="size-4" aria-hidden="true" />
+          Screenshots
+        </Button>
+      )}
+    </>
+  );
+}
+
 export function ProjectsSection() {
-  const { theme } = useTheme();
-  const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    null,
+  );
   const [selectedImage, setSelectedImage] = useState<number>(0);
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
 
   const selectedProjectData =
-    selectedProject !== null ? projects[selectedProject] : null;
+    selectedProjectId !== null
+      ? (allProjects.find((project) => project.id === selectedProjectId) ??
+        null)
+      : null;
 
-  const openGallery = (projectIndex: number) => {
-    setSelectedProject(projectIndex);
+  const activeScreenshot = selectedProjectData?.screenshots[selectedImage];
+
+  useEffect(() => {
+    if (!carouselApi) return;
+
+    const syncSelected = () => {
+      setSelectedImage(carouselApi.selectedScrollSnap());
+    };
+
+    carouselApi.on("select", syncSelected);
+    carouselApi.on("reInit", syncSelected);
+
+    return () => {
+      carouselApi.off("select", syncSelected);
+      carouselApi.off("reInit", syncSelected);
+    };
+  }, [carouselApi]);
+
+  const openGallery = (projectId: string) => {
+    setSelectedProjectId(projectId);
     setSelectedImage(0);
   };
 
   const closeGallery = () => {
-    setSelectedProject(null);
+    setSelectedProjectId(null);
     setSelectedImage(0);
+    setCarouselApi(undefined);
   };
 
-  const nextImage = () => {
-    if (selectedProjectData?.screenshots) {
-      setSelectedImage(
-        (prev) => (prev + 1) % selectedProjectData.screenshots.length,
-      );
+  const handleThumbnailClick = (index: number) => {
+    setSelectedImage(index);
+    carouselApi?.scrollTo(index);
+  };
+
+  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.defaultPrevented ||
+      (event.target instanceof Element &&
+        event.target.closest('[data-slot="carousel"]'))
+    ) {
+      return;
     }
-  };
 
-  const prevImage = () => {
-    if (selectedProjectData?.screenshots) {
-      setSelectedImage(
-        (prev) =>
-          (prev - 1 + selectedProjectData.screenshots.length) %
-          selectedProjectData.screenshots.length,
-      );
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      carouselApi?.scrollPrev();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      carouselApi?.scrollNext();
     }
   };
 
   return (
     <section
       id="projects"
-      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto pt-4 sm:pt-6"
+      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24"
     >
-      {/* Hero Section */}
-      <motion.header
-        className="mb-20 max-w-3xl"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, ease: easings.easeOutExpo }}
-      >
-        <motion.div
-          className="flex items-center gap-3 mb-4"
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <motion.span
-            className="w-3 h-3 bg-[var(--tertiary)] rounded-full"
-            animate={{ scale: [1, 1.2, 1] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-xs uppercase tracking-[0.2em]">
-            Project Portfolio
-          </span>
-        </motion.div>
-        <motion.h1
-          className="font-[family-name:var(--font-space-grotesk)] text-3xl sm:text-5xl md:text-7xl font-bold text-[var(--foreground)] tracking-tighter mb-6"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3, ease: easings.easeOutExpo }}
-        >
-          Things I&apos;ve{" "}
-          <span className="text-[var(--primary)] italic">Built.</span>
-        </motion.h1>
-        <motion.p
-          className="text-base sm:text-lg text-[var(--secondary)] leading-relaxed max-w-2xl"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.5, ease: easings.easeOutExpo }}
-        >
+      <header className="mb-12 max-w-3xl">
+        <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance">
+          Selected Work
+        </h2>
+        <p className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
           From hardware-integrated IoT systems to automated deployment
           pipelines. Real projects solving real problems.
-        </motion.p>
-      </motion.header>
+        </p>
+      </header>
 
-      {/* Project Grid */}
-      <motion.section
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-      >
-        {projects.map((project, index) => (
-          <motion.div
-            key={index}
-            className={`group relative bg-[var(--surface-container-low)] p-1 rounded-lg ${project.offset || ""}`}
-            variants={fadeInUp}
-            whileHover={{ y: -8, boxShadow: "0 0 30px var(--primary-shadow)" }}
-            transition={{ duration: 0.3, ease: easings.easeOutExpo }}
-          >
-            <div className="bg-[var(--surface-container)] rounded-sm overflow-hidden flex flex-col h-full border border-[var(--outline-variant)]/15 group-hover:border-[var(--primary)]/40 transition-colors">
-              <div className="p-6">
-                {/* Terminal Header Decoration */}
-                <div className="flex justify-between items-start mb-6">
-                  <div className="flex gap-1.5">
-                    <div className="w-2 h-2 rounded-full bg-[var(--outline-variant)]/30"></div>
-                    <div className="w-2 h-2 rounded-full bg-[var(--outline-variant)]/30"></div>
-                    <div className="w-2 h-2 rounded-full bg-[var(--outline-variant)]/30"></div>
-                  </div>
-                  {project.statusBadge ? (
-                    <span
-                      className={`flex items-center font-[family-name:var(--font-jetbrains-mono)] text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-wider ${
-                        project.statusBadge.color === "emerald"
-                          ? "text-emerald-400 bg-emerald-500/10 border border-emerald-500/25"
-                          : project.statusBadge.color === "cyan"
-                            ? "text-cyan-400 bg-cyan-500/10 border border-cyan-500/25"
-                            : "text-[#ffad33] bg-[#ffad33]/10 border border-[#ffad33]/20"
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full mr-1.5 animate-pulse ${
-                          project.statusBadge.color === "emerald"
-                            ? "bg-emerald-400"
-                            : project.statusBadge.color === "cyan"
-                              ? "bg-cyan-400"
-                              : "bg-[#ffad33]"
-                        }`}
-                      ></span>
-                      {project.statusBadge.text}
-                    </span>
-                  ) : project.inProgress ? (
-                    <span className="flex items-center font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[#ffad33] bg-[#ffad33]/10 border border-[#ffad33]/20 px-2 py-0.5 rounded-sm uppercase tracking-wider">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#ffad33] mr-1.5 animate-pulse"></span>
-                      In Progress
-                    </span>
-                  ) : null}
+      {/* Flagship Project Card */}
+      <Card className="rounded-none border border-border bg-card py-0 ring-0 shadow-none">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_auto_minmax(0,1fr)]">
+          <div className="flex flex-col justify-between gap-6 p-6 sm:p-8">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    {featuredProject.eyebrow}
+                  </p>
+                  <h3 className="mt-2 font-heading text-2xl sm:text-3xl font-bold text-foreground">
+                    {flagshipProject.title}
+                  </h3>
                 </div>
+                {flagshipProject.statusBadge && (
+                  <ProjectStatusBadge badge={flagshipProject.statusBadge} />
+                )}
+              </div>
 
-                <h3 className="font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-[var(--foreground)] mb-3 group-hover:text-[var(--primary)] transition-colors">
+              <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+                {flagshipProject.description}
+              </p>
+
+              <ProjectTechBadges tech={flagshipProject.tech} />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <ProjectActions
+                project={flagshipProject}
+                onOpenGallery={openGallery}
+              />
+            </div>
+          </div>
+
+          <Separator className="lg:hidden" />
+          <Separator orientation="vertical" className="hidden lg:block" />
+
+          <div className="flex flex-col justify-center p-6 sm:p-8">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              Delivery path
+            </p>
+            <ol
+              aria-label="Cloud Portfolio deployment flow"
+              className="mt-5 space-y-5"
+            >
+              {featuredProject.pipeline.map((step, index) => (
+                <li key={step.label} className="border-l-2 border-border pl-4">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-heading text-sm font-semibold text-foreground">
+                      {step.label}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {step.detail}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </Card>
+
+      {/* Supporting 4-Project Grid */}
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        {supportingGridProjects.map((project) => (
+          <Card
+            key={project.id}
+            className="flex flex-col rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)]"
+          >
+            <CardHeader>
+              <CardTitle>
+                <h3 className="font-heading text-xl font-bold text-foreground">
                   {project.title}
                 </h3>
+              </CardTitle>
+              {project.statusBadge && (
+                <CardAction>
+                  <ProjectStatusBadge badge={project.statusBadge} />
+                </CardAction>
+              )}
+            </CardHeader>
 
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.tech.map((tech) => {
-                    const style = getTechBadgeStyle(tech.toUpperCase(), theme);
-                    return (
-                      <span
-                        key={tech}
-                        className={`inline-flex items-center gap-1.5 font-[family-name:var(--font-jetbrains-mono)] text-[10px] px-2 py-1 rounded-sm border ${style.bg} ${style.text} ${style.border}`}
-                      >
-                        {style.slug && (
-                          <span
-                            className="w-3 h-3 flex-shrink-0"
-                            style={{
-                              backgroundColor: "currentColor",
-                              WebkitMaskImage: `url(${style.slug.startsWith("http") ? style.slug : `https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/${style.slug}.svg`})`,
-                              maskImage: `url(${style.slug.startsWith("http") ? style.slug : `https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/${style.slug}.svg`})`,
-                              WebkitMaskRepeat: "no-repeat",
-                              maskRepeat: "no-repeat",
-                              WebkitMaskPosition: "center",
-                              maskPosition: "center",
-                              WebkitMaskSize: "contain",
-                              maskSize: "contain",
-                            }}
-                          />
-                        )}
-                        {tech}
-                      </span>
-                    );
-                  })}
-                </div>
+            <CardContent className="flex flex-1 flex-col gap-5">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {project.description}
+              </p>
+              <ProjectTechBadges tech={project.tech} className="mt-auto" />
+            </CardContent>
 
-                <p className="text-[var(--secondary)] text-sm leading-relaxed mb-8">
-                  {project.description}
-                </p>
-              </div>
-
-              <div className="mt-auto p-6 bg-[var(--surface-container-high)]/30 border-t border-[var(--outline-variant)]/10 flex flex-wrap gap-3 items-center">
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] text-[var(--tertiary)] hover:underline flex items-center gap-1"
-                >
-                  <span className="material-symbols-outlined text-sm">
-                    code
-                  </span>{" "}
-                  GITHUB
-                </a>
-                {project.demo && (
-                  <a
-                    href={project.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] text-[var(--primary)] hover:underline flex items-center gap-1"
-                  >
-                    <span className="material-symbols-outlined text-sm">
-                      open_in_new
-                    </span>{" "}
-                    LIVE DEMO
-                  </a>
-                )}
-                {project.screenshots && project.screenshots.length > 0 && (
-                  <button
-                    onClick={() => openGallery(index)}
-                    className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] text-[var(--secondary)] hover:text-[var(--primary)] hover:underline flex items-center gap-1 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-sm">
-                      photo_library
-                    </span>{" "}
-                    SCREENSHOTS
-                  </button>
-                )}
-              </div>
-            </div>
-          </motion.div>
+            <CardFooter className="mt-auto flex flex-wrap items-center gap-2 border-border">
+              <ProjectActions project={project} onOpenGallery={openGallery} />
+            </CardFooter>
+          </Card>
         ))}
-      </motion.section>
+      </div>
 
-      {/* Screenshot Gallery Modal */}
-      <AnimatePresence>
+      {/* Screenshot Gallery Dialog */}
+      <Dialog
+        open={selectedProjectData !== null}
+        onOpenChange={(open) => {
+          if (!open) closeGallery();
+        }}
+      >
         {selectedProjectData && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-12 lg:p-16 bg-[var(--background)]/95 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            onClick={closeGallery}
+          <DialogContent
+            showCloseButton={false}
+            onKeyDown={handleDialogKeyDown}
+            className="max-h-[92vh] overflow-y-auto rounded-none border border-border bg-popover p-4 ring-0 shadow-none sm:max-w-5xl sm:p-6"
           >
-            <motion.div
-              className="relative w-full max-w-5xl"
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              transition={{ duration: 0.4, ease: easings.easeOutExpo }}
-              onClick={(e) => e.stopPropagation()}
+            <DialogHeader className="flex-row items-start justify-between gap-4 border-b border-border pb-4">
+              <div className="min-w-0 space-y-1">
+                <DialogTitle className="font-heading text-lg font-bold text-foreground sm:text-xl">
+                  {selectedProjectData.title}
+                </DialogTitle>
+                <DialogDescription className="font-mono text-xs text-muted-foreground">
+                  Project screenshot gallery
+                </DialogDescription>
+              </div>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="min-h-11 min-w-11 shrink-0 text-muted-foreground hover:text-foreground"
+                    aria-label="Close gallery"
+                  />
+                }
+              >
+                <XIcon className="size-5" aria-hidden="true" />
+              </DialogClose>
+            </DialogHeader>
+
+            <Carousel
+              key={selectedProjectData.id}
+              setApi={setCarouselApi}
+              opts={{
+                startIndex: 0,
+                loop: selectedProjectData.screenshots.length > 1,
+              }}
+              className="w-full"
             >
-              {/* Header Bar */}
-              <div className="flex items-center justify-between mb-4 sm:mb-6">
-                <div className="flex items-center gap-3">
-                  {/* Terminal Dots */}
-                  <div className="hidden sm:flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-[var(--outline-variant)]/40"></div>
-                    <div className="w-3 h-3 rounded-full bg-[var(--outline-variant)]/40"></div>
-                    <div className="w-3 h-3 rounded-full bg-[var(--outline-variant)]/40"></div>
-                  </div>
-                  <div>
-                    <h3 className="font-[family-name:var(--font-space-grotesk)] text-lg sm:text-xl md:text-2xl font-bold text-[var(--foreground)]">
-                      {selectedProjectData.title}
-                    </h3>
-                    <p className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] sm:text-xs text-[var(--tertiary)] uppercase tracking-wider">
-                      Screenshots
-                    </p>
-                  </div>
-                </div>
-
-                {/* Close Button */}
-                <motion.button
-                  onClick={closeGallery}
-                  className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[var(--surface-container-highest)] hover:bg-[var(--surface-hover)] border border-[var(--outline-variant)]/20 rounded-lg text-[var(--secondary)] hover:text-[var(--primary)] transition-all group"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <span className="hidden sm:inline font-[family-name:var(--font-jetbrains-mono)] text-xs uppercase tracking-wider">
-                    ESC
-                  </span>
-                  <span className="material-symbols-outlined text-xl">
-                    close
-                  </span>
-                </motion.button>
-              </div>
-
-              {/* Main Image Container */}
-              <div className="relative bg-[var(--surface-container-low)] rounded-lg border border-[var(--outline-variant)]/20 overflow-hidden mb-4 sm:mb-6">
-                <div className="relative aspect-video bg-[var(--surface-container)]">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={selectedImage}
-                      className="relative w-full h-full"
-                      initial={{ opacity: 0, x: 100 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -100 }}
-                      transition={{ duration: 0.3, ease: easings.easeOutExpo }}
-                    >
-                      <Image
-                        src={getScreenshotSrc(
-                          selectedProjectData.screenshots[selectedImage],
-                        )}
-                        alt={`${selectedProjectData.title} screenshot ${selectedImage + 1}`}
-                        fill
-                        className="object-contain p-4 sm:p-6 md:p-12 pb-16 sm:pb-20"
-                      />
-                      {getScreenshotDescription(
-                        selectedProjectData.screenshots[selectedImage],
-                      ) && (
-                        <div className="absolute bottom-4 sm:bottom-6 left-4 sm:left-6 z-10 max-w-[calc(100%-4rem)] sm:max-w-md">
-                          <span className="inline-block bg-[var(--surface-container-low)]/95 backdrop-blur-md border border-[var(--outline-variant)]/50 text-[var(--foreground)] text-xs sm:text-sm px-4 py-2 rounded-lg font-[family-name:var(--font-jetbrains-mono)] shadow-lg">
-                            {getScreenshotDescription(
-                              selectedProjectData.screenshots[selectedImage],
-                            )}
-                          </span>
-                        </div>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-
-                  {/* Navigation Arrows */}
-                  {selectedProjectData.screenshots.length > 1 && (
-                    <>
-                      <motion.button
-                        onClick={prevImage}
-                        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-[var(--surface-container-highest)]/90 hover:bg-[var(--primary)] border border-[var(--outline-variant)]/30 hover:border-[var(--primary)] text-[var(--primary)] hover:text-[var(--on-primary)] p-2 sm:p-3 rounded-lg transition-all backdrop-blur-sm"
-                        whileHover={{ scale: 1.1, x: -4 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        <span className="material-symbols-outlined text-xl sm:text-2xl">
-                          chevron_left
-                        </span>
-                      </motion.button>
-                      <motion.button
-                        onClick={nextImage}
-                        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-[var(--surface-container-highest)]/90 hover:bg-[var(--primary)] border border-[var(--outline-variant)]/30 hover:border-[var(--primary)] text-[var(--primary)] hover:text-[var(--on-primary)] p-2 sm:p-3 rounded-lg transition-all backdrop-blur-sm"
-                        whileHover={{ scale: 1.1, x: 4 }}
-                        whileTap={{ scale: 0.95 }}
-                      >
-                        <span className="material-symbols-outlined text-xl sm:text-2xl">
-                          chevron_right
-                        </span>
-                      </motion.button>
-                    </>
-                  )}
-
-                  {/* Image Counter Badge */}
-                  <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 bg-[var(--surface-container-low)]/90 backdrop-blur-sm border border-[var(--outline-variant)]/30 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full">
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[var(--tertiary)] text-sm sm:text-base">
-                        image
-                      </span>
-                      <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs sm:text-sm text-[var(--primary)] font-bold">
-                        {selectedImage + 1}
-                      </span>
-                      <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs sm:text-sm text-[var(--outline-variant)]">
-                        /
-                      </span>
-                      <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs sm:text-sm text-[var(--secondary)]">
-                        {selectedProjectData.screenshots.length}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Thumbnail Strip */}
-              <div className="relative bg-[var(--surface-container-low)] rounded-lg border border-[var(--outline-variant)]/20 p-3 sm:p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="material-symbols-outlined text-[var(--tertiary)] text-sm">
-                    photo_library
-                  </span>
-                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] sm:text-xs text-[var(--secondary)] uppercase tracking-wider">
-                    All Screenshots
-                  </span>
-                </div>
-                <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-[var(--outline-variant)] scrollbar-track-[var(--surface-container)] scroll-smooth">
+              <div className="relative border border-border bg-background">
+                <CarouselContent className="ml-0">
                   {selectedProjectData.screenshots.map((screenshot, idx) => (
-                    <motion.button
-                      key={idx}
-                      onClick={() => setSelectedImage(idx)}
-                      className={`relative flex-shrink-0 w-24 h-16 sm:w-32 sm:h-20 rounded-lg overflow-hidden border-2 transition-all ${
-                        idx === selectedImage
-                          ? "border-[var(--primary)] shadow-[0_0_20px_var(--primary-shadow-strong)]"
-                          : "border-[var(--outline-variant)]/30 hover:border-[var(--tertiary)]/50"
-                      }`}
-                      whileHover={{ scale: 1.05, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
+                    <CarouselItem key={screenshot.src} className="pl-0">
+                      <AspectRatio ratio={16 / 9} className="bg-background">
+                        <Image
+                          src={screenshot.src}
+                          alt={`${selectedProjectData.title} screenshot ${idx + 1}${screenshot.description ? `: ${screenshot.description}` : ""}`}
+                          fill
+                          sizes="(min-width: 1024px) 920px, 92vw"
+                          className="object-contain"
+                        />
+                      </AspectRatio>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+
+                {selectedProjectData.screenshots.length > 1 && (
+                  <>
+                    <CarouselPrevious
+                      variant="outline"
+                      size="icon"
+                      className="left-2 min-h-11 min-w-11 border-border bg-background/90 text-foreground hover:bg-muted"
+                    />
+                    <CarouselNext
+                      variant="outline"
+                      size="icon"
+                      className="right-2 min-h-11 min-w-11 border-border bg-background/90 text-foreground hover:bg-muted"
+                    />
+                  </>
+                )}
+              </div>
+            </Carousel>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 font-mono text-xs">
+              <p className="text-foreground">
+                {activeScreenshot?.description ??
+                  `${selectedProjectData.title} screenshot`}
+              </p>
+              <p className="tabular-nums text-muted-foreground">
+                {selectedImage + 1} / {selectedProjectData.screenshots.length}
+              </p>
+            </div>
+
+            {selectedProjectData.screenshots.length > 1 && (
+              <div
+                className="flex gap-2 overflow-x-auto pb-1"
+                role="group"
+                aria-label="Screenshot thumbnails"
+              >
+                {selectedProjectData.screenshots.map((screenshot, idx) => {
+                  const isActive = idx === selectedImage;
+                  return (
+                    <Button
+                      key={screenshot.src}
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleThumbnailClick(idx)}
+                      aria-label={`View screenshot ${idx + 1}`}
+                      aria-current={isActive ? "true" : undefined}
+                      className={cn(
+                        "relative h-14 w-24 min-h-11 shrink-0 overflow-hidden rounded-none p-0 sm:h-16 sm:w-28",
+                        isActive
+                          ? "border-primary ring-1 ring-primary"
+                          : "border-border opacity-75 hover:opacity-100",
+                      )}
                     >
                       <Image
-                        src={getScreenshotSrc(screenshot)}
-                        alt={`Thumbnail ${idx + 1}`}
+                        src={screenshot.src}
+                        alt=""
                         fill
+                        sizes="112px"
                         className="object-cover"
                       />
-                      {idx === selectedImage && (
-                        <motion.div
-                          className="absolute inset-0 bg-gradient-to-t from-[var(--primary)]/20 to-transparent"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ duration: 0.2 }}
-                        />
-                      )}
-                      <div className="absolute bottom-1 right-1 bg-[var(--surface-container-low)]/80 backdrop-blur-sm px-1.5 py-0.5 rounded">
-                        <span className="font-[family-name:var(--font-jetbrains-mono)] text-[8px] sm:text-[10px] text-[var(--tertiary)]">
-                          {idx + 1}
-                        </span>
-                      </div>
-                    </motion.button>
-                  ))}
-                </div>
+                      <span className="absolute right-1 bottom-1 bg-background/90 px-1.5 py-0.5 font-mono text-xs tabular-nums text-foreground">
+                        {idx + 1}
+                      </span>
+                    </Button>
+                  );
+                })}
               </div>
-            </motion.div>
-          </motion.div>
+            )}
+          </DialogContent>
         )}
-      </AnimatePresence>
+      </Dialog>
     </section>
   );
 }
