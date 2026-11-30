@@ -12,7 +12,7 @@ vi.mock("../lib/use-scroll-spy", () => ({
 }));
 
 describe("Navbar", () => {
-  it("renders navigation brand and main desktop nav items", () => {
+  it("renders navigation brand, desktop nav items, and social links", () => {
     render(
       <ThemeProvider>
         <Navbar />
@@ -20,14 +20,28 @@ describe("Navbar", () => {
     );
 
     expect(screen.getByText("JUVAN.TECH")).toBeInTheDocument();
-    // Nav items are now <a> tags, not <Link> role="link" — query by text
     expect(screen.getByText("Home")).toBeInTheDocument();
     expect(screen.getByText("Projects")).toBeInTheDocument();
     expect(screen.getByText("About")).toBeInTheDocument();
     expect(screen.getByText("Contact")).toBeInTheDocument();
+
+    const githubLink = screen.getByRole("link", { name: /github profile/i });
+    expect(githubLink).toHaveAttribute("href", "https://github.com/naori11");
+    expect(githubLink).toHaveAttribute("target", "_blank");
+    expect(githubLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    const linkedinLink = screen.getByRole("link", {
+      name: /linkedin profile/i,
+    });
+    expect(linkedinLink).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/juvan-emanuel-paulo/",
+    );
+    expect(linkedinLink).toHaveAttribute("target", "_blank");
+    expect(linkedinLink).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("toggles mobile menu when clicking menu button", () => {
+  it("opens and closes mobile navigation Sheet drawer", () => {
     render(
       <ThemeProvider>
         <Navbar />
@@ -35,29 +49,34 @@ describe("Navbar", () => {
     );
 
     const mobileMenuButton = screen.getByLabelText(/toggle navigation menu/i);
-    expect(mobileMenuButton).toBeInTheDocument();
-
-    expect(screen.getByText("menu")).toBeInTheDocument();
+    expect(mobileMenuButton).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     fireEvent.click(mobileMenuButton);
 
-    expect(screen.getByText("close")).toBeInTheDocument();
+    expect(mobileMenuButton).toHaveAttribute("aria-expanded", "true");
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+
+    const closeButton = screen.getByLabelText(/close navigation menu/i);
+    fireEvent.click(closeButton);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(mobileMenuButton).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("toggles light and dark theme mode icon", () => {
+  it("toggles light and dark theme mode aria-label", () => {
     render(
       <ThemeProvider>
         <Navbar />
       </ThemeProvider>,
     );
 
-    const themeButton = screen.getByLabelText(/toggle theme/i);
-    expect(themeButton).toBeInTheDocument();
+    const lightModeButton = screen.getByLabelText(/switch to light mode/i);
+    expect(lightModeButton).toBeInTheDocument();
 
-    expect(screen.getByText("light_mode")).toBeInTheDocument();
+    fireEvent.click(lightModeButton);
 
-    fireEvent.click(themeButton);
-
-    expect(screen.getByText("dark_mode")).toBeInTheDocument();
+    expect(screen.getByLabelText(/switch to dark mode/i)).toBeInTheDocument();
   });
 });
