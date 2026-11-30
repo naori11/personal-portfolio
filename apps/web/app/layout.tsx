@@ -7,6 +7,7 @@ import { Footer } from "../components/Footer";
 import { MotionProvider } from "../components/MotionProvider";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { ParticleBackground } from "../components/ParticleBackground";
+
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
