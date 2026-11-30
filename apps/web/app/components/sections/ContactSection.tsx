@@ -1,31 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { springs, easings } from "../../../lib/motion";
-
-function SubmitButton({ pending }: { pending: boolean }) {
-  return (
-    <motion.button
-      type="submit"
-      disabled={pending}
-      className="flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-container)] text-[var(--on-primary)] font-[family-name:var(--font-space-grotesk)] font-bold rounded-lg hover:opacity-90 transition-all group disabled:opacity-50 disabled:cursor-not-allowed"
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", ...springs.snappy }}
-    >
-      {pending && "Sending..."}
-      {!pending && (
-        <>
-          Send Message
-          <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">
-            send
-          </span>
-        </>
-      )}
-    </motion.button>
-  );
-}
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowSquareOutIcon,
+  AtIcon,
+  CheckCircleIcon,
+  MapPinIcon,
+  PaperPlaneTiltIcon,
+  WarningCircleIcon,
+} from "@phosphor-icons/react";
+import { cn } from "cn";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 
 export function ContactSection() {
   const [submitState, setSubmitState] = useState<"idle" | "success" | "error">(
@@ -33,19 +26,35 @@ export function ContactSection() {
   );
   const [errorMessage, setErrorMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+
     setPending(true);
     setSubmitState("idle");
     setErrorMessage("");
 
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(form);
     const data = {
-      name: formData.get("name") as string,
-      email: formData.get("email") as string,
-      subject: formData.get("subject") as string,
-      message: formData.get("message") as string,
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      subject: String(formData.get("subject") ?? ""),
+      message: String(formData.get("message") ?? ""),
     };
 
     try {
@@ -55,16 +64,19 @@ export function ContactSection() {
         body: JSON.stringify(data),
       });
 
-      const result = await response.json();
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
 
       if (!response.ok || result.error) {
         setSubmitState("error");
         setErrorMessage(result.error || "Failed to send message");
       } else {
         setSubmitState("success");
-        setTimeout(() => {
+        form.reset();
+        resetTimerRef.current = window.setTimeout(() => {
           setSubmitState("idle");
-          e.currentTarget.reset();
+          resetTimerRef.current = null;
         }, 3000);
       }
     } catch {
@@ -78,239 +90,240 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-8 max-w-7xl mx-auto pt-4 sm:pt-6"
+      aria-labelledby="contact-heading"
+      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20"
     >
-      {/* Header Section */}
-      <motion.header
-        className="mb-16"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, ease: easings.easeOutExpo }}
-      >
-        <motion.div
-          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface-container-highest)] text-[var(--tertiary)] mb-6"
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+      <header className="mb-12 max-w-2xl">
+        <Badge
+          variant="outline"
+          className="mb-4 h-auto rounded-none border-border px-3 py-1 font-mono text-xs uppercase tracking-wider text-foreground"
         >
-          <span className="text-[10px] font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-widest">
-            Status: Available
-          </span>
-        </motion.div>
-        <motion.h1
-          className="text-3xl sm:text-5xl md:text-7xl font-[family-name:var(--font-space-grotesk)] font-bold tracking-tighter text-[var(--foreground)] mb-4"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3, ease: easings.easeOutExpo }}
+          <span
+            aria-hidden="true"
+            className="size-2 rounded-full bg-tertiary"
+          />
+          Status: Available
+        </Badge>
+        <h2
+          id="contact-heading"
+          className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance"
         >
-          Get in <span className="text-[var(--primary)]">Touch</span>
-        </motion.h1>
-        <motion.p
-          className="text-[var(--secondary)] max-w-2xl text-base sm:text-lg"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.5, ease: easings.easeOutExpo }}
-        >
+          Get in <span className="text-primary">Touch</span>
+        </h2>
+        <p className="mt-4 text-base sm:text-lg text-muted-foreground">
           Want to discuss a project, ask about my work, or just talk tech? Send
           me a message.
-        </motion.p>
-      </motion.header>
+        </p>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-12">
-        {/* Contact Form Section */}
-        <motion.section
-          className="bg-[var(--surface-container-low)] rounded-lg p-4 sm:p-8 md:p-12 relative overflow-hidden"
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2, ease: easings.easeOutExpo }}
-        >
-          {/* Decorative background elements */}
-          <div className="absolute top-0 right-0 p-4 opacity-10">
-            <span className="material-symbols-outlined text-9xl">leak_add</span>
-          </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        {/* Contact Form Card */}
+        <Card className="min-w-0 rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)] lg:col-span-7">
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <FieldGroup>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel
+                      htmlFor="contact-name"
+                      className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                    >
+                      Name
+                    </FieldLabel>
+                    <Input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Jane Rivera"
+                      required
+                      disabled={pending}
+                      className="min-h-11 h-11 rounded-none border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                    />
+                  </Field>
 
-          <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-2">
-                <label className="block font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)] uppercase tracking-widest">
-                  Name
-                </label>
-                <input
-                  name="name"
-                  className="w-full bg-transparent border-b border-[var(--outline-variant)]/30 focus:border-[var(--primary)] focus:ring-0 transition-all py-3 px-0 text-[var(--foreground)] placeholder:text-[var(--outline-variant)]/50"
-                  placeholder="John Doe"
-                  type="text"
-                  required
-                  disabled={submitState !== "idle"}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="block font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)] uppercase tracking-widest">
-                  Email
-                </label>
-                <input
-                  name="email"
-                  className="w-full bg-transparent border-b border-[var(--outline-variant)]/30 focus:border-[var(--primary)] focus:ring-0 transition-all py-3 px-0 text-[var(--foreground)] placeholder:text-[var(--outline-variant)]/50"
-                  placeholder="john@domain.com"
-                  type="email"
-                  required
-                  disabled={submitState !== "idle"}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)] uppercase tracking-widest">
-                Subject
-              </label>
-              <input
-                name="subject"
-                className="w-full bg-transparent border-b border-[var(--outline-variant)]/30 focus:border-[var(--primary)] focus:ring-0 transition-all py-3 px-0 text-[var(--foreground)] placeholder:text-[var(--outline-variant)]/50"
-                placeholder="Infrastructure Inquiry"
-                type="text"
-                required
-                disabled={submitState !== "idle"}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)] uppercase tracking-widest">
-                Message
-              </label>
-              <textarea
-                name="message"
-                className="w-full bg-transparent border-b border-[var(--outline-variant)]/30 focus:border-[var(--primary)] focus:ring-0 transition-all py-3 px-0 text-[var(--foreground)] placeholder:text-[var(--outline-variant)]/50 resize-none"
-                placeholder="Briefly describe the objective..."
-                rows={4}
-                required
-                disabled={submitState !== "idle"}
-              ></textarea>
-            </div>
-
-            <SubmitButton pending={pending} />
-
-            {submitState === "success" && (
-              <motion.p
-                className="text-sm text-[var(--tertiary)] font-[family-name:var(--font-jetbrains-mono)] text-center"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                ✓ Message transmitted successfully.
-              </motion.p>
-            )}
-
-            {submitState === "error" && (
-              <motion.p
-                className="text-sm text-[var(--error)] font-[family-name:var(--font-jetbrains-mono)] text-center"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                ✗ {errorMessage}
-              </motion.p>
-            )}
-          </form>
-        </motion.section>
-
-        {/* Contact Details & Visuals */}
-        <motion.div
-          className="space-y-8"
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.4, ease: easings.easeOutExpo }}
-        >
-          {/* Communication Graphic (Glass Panel) */}
-          <div
-            className="rounded-lg p-8 border border-[var(--outline-variant)]/15 flex flex-col items-center justify-center text-center space-y-6 aspect-square md:aspect-auto md:h-64"
-            style={{
-              background: "var(--glass-surface)",
-              backdropFilter: "blur(20px)",
-            }}
-          >
-            <div className="relative">
-              <div className="absolute inset-0 bg-[var(--primary)]/20 blur-3xl rounded-full"></div>
-              <span
-                className="material-symbols-outlined text-6xl text-[var(--primary)] relative z-10"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                hub
-              </span>
-            </div>
-            <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--tertiary)] tracking-[0.2em] uppercase">
-              Let&apos;s Connect
-            </p>
-          </div>
-
-          {/* Info Cards */}
-          <div className="bg-[var(--surface-container-low)] rounded-lg p-8 space-y-8">
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="p-2 rounded bg-[var(--surface-container-high)] text-[var(--primary)]">
-                  <span className="material-symbols-outlined">
-                    alternate_email
-                  </span>
+                  <Field>
+                    <FieldLabel
+                      htmlFor="contact-email"
+                      className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                    >
+                      Email
+                    </FieldLabel>
+                    <Input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      spellCheck={false}
+                      placeholder="name@company.com"
+                      required
+                      disabled={pending}
+                      className="min-h-11 h-11 rounded-none border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                    />
+                  </Field>
                 </div>
-                <div>
-                  <p className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--secondary)] uppercase mb-1">
+
+                <Field>
+                  <FieldLabel
+                    htmlFor="contact-subject"
+                    className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                  >
+                    Subject
+                  </FieldLabel>
+                  <Input
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    placeholder="Backend / Cloud Role Inquiry"
+                    required
+                    disabled={pending}
+                    className="min-h-11 h-11 rounded-none border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel
+                    htmlFor="contact-message"
+                    className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                  >
+                    Message
+                  </FieldLabel>
+                  <Textarea
+                    id="contact-message"
+                    name="message"
+                    rows={4}
+                    placeholder="Share project scope or role details…"
+                    required
+                    disabled={pending}
+                    className="min-h-28 rounded-none border-input text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring"
+                  />
+                </Field>
+              </FieldGroup>
+
+              <div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={pending}
+                  className="min-h-11 bg-primary text-primary-foreground hover:bg-primary-hover px-6 text-sm font-semibold"
+                >
+                  {pending ? (
+                    <>
+                      <Spinner
+                        className="size-4"
+                        aria-hidden="true"
+                        role={undefined}
+                        aria-label={undefined}
+                      />
+                      Sending…
+                    </>
+                  ) : (
+                    <>
+                      Send Message
+                      <PaperPlaneTiltIcon aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              <div aria-live="polite">
+                {submitState === "success" && (
+                  <Alert className="rounded-none border-tertiary/50 bg-card text-foreground">
+                    <CheckCircleIcon
+                      aria-hidden="true"
+                      className="text-tertiary"
+                    />
+                    <AlertTitle>Message transmitted</AlertTitle>
+                    <AlertDescription>
+                      Message transmitted successfully.
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {submitState === "error" && (
+                  <Alert variant="destructive" className="rounded-none">
+                    <WarningCircleIcon aria-hidden="true" />
+                    <AlertTitle>Delivery failed</AlertTitle>
+                    <AlertDescription>{errorMessage}</AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        {/* Direct Contact Details Card */}
+        <Card className="min-w-0 rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)] lg:col-span-5">
+          <CardContent className="space-y-6">
+            <div className="space-y-5">
+              <div className="flex items-start gap-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-none border border-border bg-secondary text-primary">
+                  <AtIcon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                     E-mail
                   </p>
-                  <p className="font-[family-name:var(--font-space-grotesk)] font-medium text-[var(--foreground)]">
+                  <a
+                    href="mailto:juvanpaulo1@gmail.com"
+                    className="min-h-11 inline-flex items-center font-heading text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring break-all"
+                  >
                     juvanpaulo1@gmail.com
-                  </p>
+                  </a>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="p-2 rounded bg-[var(--surface-container-high)] text-[var(--primary)]">
-                  <span className="material-symbols-outlined">
-                    share_location
-                  </span>
-                </div>
-                <div>
-                  <p className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--secondary)] uppercase mb-1">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-none border border-border bg-secondary text-primary">
+                  <MapPinIcon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                     Location
                   </p>
-                  <p className="font-[family-name:var(--font-space-grotesk)] font-medium text-[var(--foreground)]">
+                  <p className="mt-1 font-heading text-sm font-medium text-foreground">
                     Caloocan City, PH // Remote
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="pt-8 border-t border-[var(--outline-variant)]/15 flex flex-col gap-4">
+            <Separator />
+
+            <div className="flex flex-col gap-2">
               <a
-                className="flex items-center justify-between group"
                 href="https://github.com/naori11"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "w-full justify-between min-h-11 rounded-none px-3 text-sm font-heading text-foreground hover:text-primary",
+                )}
               >
-                <span className="font-[family-name:var(--font-space-grotesk)] text-[var(--secondary)] group-hover:text-[var(--primary)] transition-colors">
-                  GitHub
-                </span>
-                <span className="material-symbols-outlined text-[var(--outline-variant)] group-hover:text-[var(--primary)] transition-colors">
-                  open_in_new
-                </span>
+                <span>GitHub</span>
+                <ArrowSquareOutIcon
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </a>
               <a
-                className="flex items-center justify-between group"
                 href="https://www.linkedin.com/in/juvan-emanuel-paulo/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "w-full justify-between min-h-11 rounded-none px-3 text-sm font-heading text-foreground hover:text-primary",
+                )}
               >
-                <span className="font-[family-name:var(--font-space-grotesk)] text-[var(--secondary)] group-hover:text-[var(--primary)] transition-colors">
-                  LinkedIn
-                </span>
-                <span className="material-symbols-outlined text-[var(--outline-variant)] group-hover:text-[var(--primary)] transition-colors">
-                  open_in_new
-                </span>
+                <span>LinkedIn</span>
+                <ArrowSquareOutIcon
+                  className="size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </a>
             </div>
-          </div>
-        </motion.div>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );
