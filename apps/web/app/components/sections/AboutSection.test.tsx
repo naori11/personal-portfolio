@@ -65,4 +65,35 @@ describe("AboutSection", () => {
       "true",
     );
   });
+
+  it("renders elevated borderless bento cards and official Microsoft/Oracle certification logos", () => {
+    const { container } = render(<AboutSection />);
+
+    const microsoftLogo = container.querySelector(
+      'svg[data-provider="microsoft"]',
+    );
+    const oracleLogos = container.querySelectorAll(
+      'svg[data-provider="oracle"]',
+    );
+    expect(microsoftLogo).toHaveAttribute("aria-hidden", "true");
+    expect(oracleLogos).toHaveLength(2);
+
+    const cards = container.querySelectorAll('[data-slot="card"]');
+    expect(cards.length).toBe(5);
+    for (const card of cards) {
+      expect(card).toHaveClass("ring-0");
+    }
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Experience & Background",
+      }),
+    ).toHaveClass("text-xl");
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Technical Skills" }),
+    ).toHaveClass("text-xl");
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Certifications" }),
+    ).toHaveClass("text-xl");
+  });
 });

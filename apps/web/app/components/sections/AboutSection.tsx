@@ -5,7 +5,6 @@ import {
   CertificateIcon,
   GraduationCapIcon,
   MedalIcon,
-  QuotesIcon,
   TrophyIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -30,7 +29,50 @@ interface ExperienceEntry {
 interface CertificationItem {
   title: string;
   issuer: string;
+  provider: "microsoft" | "oracle";
   href: string;
+}
+
+function CertificationProviderLogo({
+  provider,
+}: {
+  provider: CertificationItem["provider"];
+}) {
+  if (provider === "microsoft") {
+    return (
+      <svg
+        viewBox="0 0 23 23"
+        aria-hidden="true"
+        className="size-5 shrink-0"
+        data-provider="microsoft"
+      >
+        <rect x="1" y="1" width="10" height="10" fill="#F25022" />
+        <rect x="12" y="1" width="10" height="10" fill="#7FBA00" />
+        <rect x="1" y="12" width="10" height="10" fill="#00A4EF" />
+        <rect x="12" y="12" width="10" height="10" fill="#FFB900" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="size-5 shrink-0 text-[#C74634] dark:text-[#FF5B45]"
+      data-provider="oracle"
+    >
+      <rect
+        x="2.25"
+        y="6.75"
+        width="19.5"
+        height="10.5"
+        rx="5.25"
+        stroke="currentColor"
+        strokeWidth="3.2"
+      />
+    </svg>
+  );
 }
 
 const experienceEntries: readonly ExperienceEntry[] = [
@@ -82,17 +124,20 @@ const certifications: readonly CertificationItem[] = [
   {
     title: "Microsoft Certified: Azure Fundamentals (AZ-900)",
     issuer: "Microsoft Azure",
+    provider: "microsoft",
     href: "https://learn.microsoft.com/en-us/users/juvanpaulo-8654/credentials/a501b56f522784f7?ref=https%3A%2F%2Fwww.linkedin.com%2F",
   },
   {
     title:
       "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
     issuer: "Oracle",
+    provider: "oracle",
     href: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=4EC61C0CD479544341A52D2EAFEA145AB0BC97260EBF72AA88AFA338B9B6A049",
   },
   {
     title: "Oracle Cloud Infrastructure 2025 Certified Foundations Associate",
     issuer: "Oracle",
+    provider: "oracle",
     href: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=5CF17CD1239DE27ED3CBAB5F9ADF69EAFB4E9882570647A746A9CBFECA5A05AC",
   },
 ];
@@ -144,10 +189,10 @@ export function AboutSection() {
         {/* Experience & Background Card */}
         <RevealOnScroll className="lg:col-span-7">
           <HoverLiftCard className="h-full">
-            <Card className="h-full min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
-              <CardHeader className="border-b border-border">
+            <Card className="h-full min-w-0 rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+              <CardHeader>
                 <CardTitle>
-                  <h3 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                  <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
                     Experience &amp; Background
                   </h3>
                 </CardTitle>
@@ -205,10 +250,10 @@ export function AboutSection() {
           {/* Technical Skills Card */}
           <RevealOnScroll delay={0.06}>
             <HoverLiftCard>
-              <Card className="rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)]">
-                <CardHeader className="border-b border-border">
+              <Card className="rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+                <CardHeader>
                   <CardTitle>
-                    <h3 className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
+                    <h3 className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-foreground">
                       <span
                         aria-hidden="true"
                         className="size-1.5 rounded-full bg-tertiary"
@@ -257,28 +302,27 @@ export function AboutSection() {
           {/* Certifications Card */}
           <RevealOnScroll delay={0.12}>
             <HoverLiftCard>
-              <Card className="rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)]">
-                <CardHeader className="border-b border-border">
+              <Card className="rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+                <CardHeader>
                   <CardTitle>
-                    <h3 className="font-heading text-lg font-bold text-foreground">
+                    <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
                       Certifications
                     </h3>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ul className="divide-y divide-border">
+                  <ul className="space-y-3">
                     {certifications.map((cert) => (
-                      <li key={cert.href} className="first:pt-0 last:pb-0 py-1">
+                      <li key={cert.href}>
                         <a
                           href={cert.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex min-h-11 items-start gap-3 rounded-md py-2 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="group flex min-h-11 items-start gap-3 rounded-md py-1.5 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-                            <CertificateIcon
-                              className="size-5"
-                              aria-hidden="true"
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary/70 transition-colors group-hover:bg-secondary">
+                            <CertificationProviderLogo
+                              provider={cert.provider}
                             />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -309,8 +353,8 @@ export function AboutSection() {
         {/* Education & Honors Card */}
         <RevealOnScroll className="lg:col-span-7">
           <HoverLiftCard className="h-full">
-            <Card className="h-full min-w-0 rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/40">
-              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1fr)]">
+            <Card className="h-full min-w-0 rounded-lg border border-border/25 bg-muted/50 py-0 shadow-inner ring-0 dark:bg-[#080e1d]">
+              <div className="grid h-full grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1fr)]">
                 {/* Degree & University */}
                 <div className="flex items-start gap-4 p-6 sm:p-8">
                   <GraduationCapIcon
@@ -336,8 +380,11 @@ export function AboutSection() {
                   </div>
                 </div>
 
-                <Separator className="md:hidden" />
-                <Separator orientation="vertical" className="hidden md:block" />
+                <Separator className="bg-border/30 md:hidden" />
+                <Separator
+                  orientation="vertical"
+                  className="hidden bg-border/30 md:block"
+                />
 
                 {/* Honors & Scholar */}
                 <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
@@ -402,21 +449,16 @@ export function AboutSection() {
         {/* Closing Quote Card */}
         <RevealOnScroll delay={0.08} className="lg:col-span-5">
           <HoverLiftCard className="h-full">
-            <Card className="relative h-full min-h-[180px] min-w-0 flex flex-col justify-center overflow-hidden rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
-              <QuotesIcon
-                weight="fill"
-                aria-hidden="true"
-                className="pointer-events-none absolute right-4 -bottom-4 size-36 text-foreground opacity-[0.04] select-none"
-              />
+            <Card className="relative h-full min-h-[180px] min-w-0 flex flex-col justify-center overflow-hidden rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
               <CardContent className="relative z-10">
-                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                <div className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-tertiary">
                   <span
                     aria-hidden="true"
                     className="size-1.5 rounded-full bg-tertiary"
                   />
                   Philosophy
                 </div>
-                <h3 className="mt-3 font-heading text-2xl sm:text-3xl font-black italic tracking-tight text-primary">
+                <h3 className="mt-3 font-heading text-2xl sm:text-3xl font-black italic tracking-tight text-foreground">
                   &ldquo;Que sera, sera.&rdquo;
                 </h3>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
