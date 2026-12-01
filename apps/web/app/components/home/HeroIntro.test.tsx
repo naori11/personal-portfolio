@@ -48,6 +48,7 @@ describe("HeroIntro", () => {
 
     const portraitFrame = container.querySelector(".aspect-\\[4\\/5\\]");
     expect(portraitFrame).toHaveClass("rounded-lg");
+    expect(container.firstElementChild).toHaveClass("min-h-dvh");
 
     const terminal = screen.getByRole("img", {
       name: "Deployment pipeline terminal",

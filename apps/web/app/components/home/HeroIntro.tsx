@@ -18,7 +18,7 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
   const { theme } = useTheme();
 
   return (
-    <div className="relative isolate overflow-hidden px-4 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
+    <div className="relative isolate flex min-h-dvh items-center overflow-hidden px-4 pt-20 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] opacity-30 [background-image:radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
@@ -28,7 +28,7 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
-        className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10"
+        className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10"
       >
         <motion.div variants={fadeInUp} className="lg:col-span-7">
           <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-tertiary">
