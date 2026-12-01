@@ -38,6 +38,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { TechBadge } from "../../../components/TechBadge";
+import { HoverLiftCard } from "../../../components/motion/HoverLiftCard";
+import { RevealOnScroll } from "../../../components/motion/RevealOnScroll";
 import { featuredProject } from "../home/home-content";
 
 interface ProjectScreenshot {
@@ -302,7 +305,7 @@ function ProjectStatusBadge({ badge }: { badge: ProjectStatusBadgeData }) {
     <Badge
       variant="outline"
       className={cn(
-        "h-auto rounded-none px-2 py-0.5 font-mono text-xs uppercase tracking-wider",
+        "h-auto rounded-sm px-2 py-0.5 font-mono text-xs uppercase tracking-wider",
         STATUS_BADGE_CLASSES[badge.tone],
       )}
     >
@@ -321,13 +324,7 @@ function ProjectTechBadges({
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       {tech.map((item) => (
-        <Badge
-          key={item}
-          variant="secondary"
-          className="h-auto rounded-none px-2 py-0.5 font-mono text-xs"
-        >
-          {item}
-        </Badge>
+        <TechBadge key={item} tech={item} variant="secondary" />
       ))}
     </div>
   );
@@ -349,7 +346,7 @@ function ProjectActions({
           rel="noopener noreferrer"
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
-            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider",
+            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider text-tertiary hover:text-tertiary",
           )}
         >
           <GithubLogoIcon className="size-4" aria-hidden="true" />
@@ -375,7 +372,7 @@ function ProjectActions({
           rel="noopener noreferrer"
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
-            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider",
+            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider text-primary hover:text-primary",
           )}
         >
           <ArrowSquareOutIcon className="size-4" aria-hidden="true" />
@@ -469,112 +466,138 @@ export function ProjectsSection() {
       id="projects"
       className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24"
     >
-      <header className="mb-12 max-w-3xl">
-        <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance">
-          Selected Work
-        </h2>
-        <p className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
-          From hardware-integrated IoT systems to automated deployment
-          pipelines. Real projects solving real problems.
-        </p>
-      </header>
+      <RevealOnScroll>
+        <header className="mb-12 max-w-3xl">
+          <div className="mb-4 flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="size-2.5 rounded-full bg-tertiary"
+            />
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-tertiary">
+              Project Portfolio
+            </span>
+          </div>
+          <h2 className="font-heading text-3xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-foreground text-balance">
+            Things I&apos;ve <span className="text-primary italic">Built.</span>
+          </h2>
+          <p className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
+            From hardware-integrated IoT systems to automated deployment
+            pipelines. Real projects solving real problems.
+          </p>
+        </header>
+      </RevealOnScroll>
 
       {/* Flagship Project Card */}
-      <Card className="rounded-none border border-border bg-card py-0 ring-0 shadow-none">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_auto_minmax(0,1fr)]">
-          <div className="flex flex-col justify-between gap-6 p-6 sm:p-8">
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    {featuredProject.eyebrow}
+      <RevealOnScroll>
+        <HoverLiftCard>
+          <Card className="rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/40">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_auto_minmax(0,1fr)]">
+              <div className="flex flex-col justify-between gap-6 p-6 sm:p-8">
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="font-mono text-xs uppercase tracking-widest text-tertiary">
+                        {featuredProject.eyebrow}
+                      </p>
+                      <h3 className="mt-2 font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
+                        {flagshipProject.title}
+                      </h3>
+                    </div>
+                    {flagshipProject.statusBadge && (
+                      <ProjectStatusBadge badge={flagshipProject.statusBadge} />
+                    )}
+                  </div>
+
+                  <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+                    {flagshipProject.description}
                   </p>
-                  <h3 className="mt-2 font-heading text-2xl sm:text-3xl font-bold text-foreground">
-                    {flagshipProject.title}
-                  </h3>
+
+                  <ProjectTechBadges tech={flagshipProject.tech} />
                 </div>
-                {flagshipProject.statusBadge && (
-                  <ProjectStatusBadge badge={flagshipProject.statusBadge} />
-                )}
+
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <ProjectActions
+                    project={flagshipProject}
+                    onOpenGallery={openGallery}
+                  />
+                </div>
               </div>
 
-              <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
-                {flagshipProject.description}
-              </p>
+              <Separator className="lg:hidden" />
+              <Separator orientation="vertical" className="hidden lg:block" />
 
-              <ProjectTechBadges tech={flagshipProject.tech} />
+              <div className="flex flex-col justify-center p-6 sm:p-8">
+                <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                  Delivery path
+                </p>
+                <ol
+                  aria-label="Cloud Portfolio deployment flow"
+                  className="mt-5 space-y-5"
+                >
+                  {featuredProject.pipeline.map((step, index) => (
+                    <li
+                      key={step.label}
+                      className="border-l-2 border-border pl-4"
+                    >
+                      <div className="flex items-baseline gap-2.5">
+                        <span className="font-mono text-xs tabular-nums text-tertiary">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="font-heading text-sm font-semibold text-foreground">
+                          {step.label}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {step.detail}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <ProjectActions
-                project={flagshipProject}
-                onOpenGallery={openGallery}
-              />
-            </div>
-          </div>
-
-          <Separator className="lg:hidden" />
-          <Separator orientation="vertical" className="hidden lg:block" />
-
-          <div className="flex flex-col justify-center p-6 sm:p-8">
-            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-              Delivery path
-            </p>
-            <ol
-              aria-label="Cloud Portfolio deployment flow"
-              className="mt-5 space-y-5"
-            >
-              {featuredProject.pipeline.map((step, index) => (
-                <li key={step.label} className="border-l-2 border-border pl-4">
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="font-heading text-sm font-semibold text-foreground">
-                      {step.label}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    {step.detail}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </Card>
+          </Card>
+        </HoverLiftCard>
+      </RevealOnScroll>
 
       {/* Supporting 4-Project Grid */}
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        {supportingGridProjects.map((project) => (
-          <Card
+        {supportingGridProjects.map((project, index) => (
+          <RevealOnScroll
             key={project.id}
-            className="flex flex-col rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)]"
+            delay={index * 0.06}
+            className="h-full"
           >
-            <CardHeader>
-              <CardTitle>
-                <h3 className="font-heading text-xl font-bold text-foreground">
-                  {project.title}
-                </h3>
-              </CardTitle>
-              {project.statusBadge && (
-                <CardAction>
-                  <ProjectStatusBadge badge={project.statusBadge} />
-                </CardAction>
-              )}
-            </CardHeader>
+            <HoverLiftCard className="h-full">
+              <Card className="flex h-full flex-col rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)]">
+                <CardHeader>
+                  <CardTitle>
+                    <h3 className="font-heading text-2xl font-bold text-foreground">
+                      {project.title}
+                    </h3>
+                  </CardTitle>
+                  {project.statusBadge && (
+                    <CardAction>
+                      <ProjectStatusBadge badge={project.statusBadge} />
+                    </CardAction>
+                  )}
+                </CardHeader>
 
-            <CardContent className="flex flex-1 flex-col gap-5">
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {project.description}
-              </p>
-              <ProjectTechBadges tech={project.tech} className="mt-auto" />
-            </CardContent>
+                <CardContent className="flex flex-1 flex-col gap-5">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {project.description}
+                  </p>
+                  <ProjectTechBadges tech={project.tech} className="mt-auto" />
+                </CardContent>
 
-            <CardFooter className="mt-auto flex flex-wrap items-center gap-2 border-border">
-              <ProjectActions project={project} onOpenGallery={openGallery} />
-            </CardFooter>
-          </Card>
+                <CardFooter className="mt-auto flex flex-wrap items-center gap-2 border-border">
+                  <ProjectActions
+                    project={project}
+                    onOpenGallery={openGallery}
+                  />
+                </CardFooter>
+              </Card>
+            </HoverLiftCard>
+          </RevealOnScroll>
         ))}
       </div>
 
@@ -589,7 +612,7 @@ export function ProjectsSection() {
           <DialogContent
             showCloseButton={false}
             onKeyDown={handleDialogKeyDown}
-            className="max-h-[92vh] overflow-y-auto rounded-none border border-border bg-popover p-4 ring-0 shadow-none sm:max-w-5xl sm:p-6"
+            className="max-h-[92vh] overflow-y-auto rounded-lg border border-border bg-popover p-4 ring-0 shadow-none sm:max-w-5xl sm:p-6"
           >
             <DialogHeader className="flex-row items-start justify-between gap-4 border-b border-border pb-4">
               <div className="min-w-0 space-y-1">
@@ -685,7 +708,7 @@ export function ProjectsSection() {
                       aria-label={`View screenshot ${idx + 1}`}
                       aria-current={isActive ? "true" : undefined}
                       className={cn(
-                        "relative h-14 w-24 min-h-11 shrink-0 overflow-hidden rounded-none p-0 sm:h-16 sm:w-28",
+                        "relative h-14 w-24 min-h-11 shrink-0 overflow-hidden rounded-md p-0 sm:h-16 sm:w-28",
                         isActive
                           ? "border-primary ring-1 ring-primary"
                           : "border-border opacity-75 hover:opacity-100",
