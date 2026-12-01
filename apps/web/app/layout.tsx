@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const themeInitScript = `(function(){try{var s=localStorage.getItem("theme");var t=s==="light"||s==="dark"?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.classList.remove("dark","light");document.documentElement.classList.add(t);}catch(e){}})();`;
+const themeInitScript = `(function(){try{var s=localStorage.getItem("theme");var t=s==="light"?"light":"dark";document.documentElement.classList.remove("dark","light");document.documentElement.classList.add(t);}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: "JUVAN.TECH | DevOps & Cloud Engineer",

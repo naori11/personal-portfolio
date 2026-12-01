@@ -22,12 +22,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let initialTheme: Theme = "dark";
     try {
-      const savedTheme = localStorage.getItem("theme");
-      if (savedTheme === "light" || savedTheme === "dark") {
-        initialTheme = savedTheme;
-      } else if (
-        window.matchMedia?.("(prefers-color-scheme: light)")?.matches
-      ) {
+      if (localStorage.getItem("theme") === "light") {
         initialTheme = "light";
       }
     } catch {

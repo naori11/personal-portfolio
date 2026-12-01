@@ -43,7 +43,7 @@
     81.42% 0.1026 185.1
   ); /* #6bd8cb (restrained status/terminal) */
   --accent-gold: #e5c158; /* Magna Cum Laude icon only */
-  --radius: 0rem; /* Aligned with base-lyra sharp architectural preset */
+  --radius: 0.5rem; /* Restored rounded geometry across cards and controls */
 
   --chart-1: var(--primary);
   --chart-2: var(--tertiary);
@@ -90,9 +90,11 @@
     82% 0.022 311.1
   ); /* #c9bfd1 (clearer light-mode input border) */
   --ring: oklch(51.74% 0.1052 305.7); /* #775798 */
-  --tertiary: oklch(52.54% 0.0837 184.2); /* #1f7a70 (4.88:1 on #faf8fd) */
+  --tertiary: oklch(
+    47.5% 0.084 184.2
+  ); /* #1a6b62 (>= 5.3:1 on #f2edf7 and #faf8fd) */
   --accent-gold: #8a6500; /* Magna Cum Laude icon only */
-  --radius: 0rem;
+  --radius: 0.5rem;
 }
 
 body {
