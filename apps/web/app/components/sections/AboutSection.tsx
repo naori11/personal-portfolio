@@ -9,11 +9,13 @@ import {
   TrophyIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getTechBadgeVariant, skillCategories } from "../../../lib/tech-badges";
+import { TechBadge } from "../../../components/TechBadge";
+import { HoverLiftCard } from "../../../components/motion/HoverLiftCard";
+import { RevealOnScroll } from "../../../components/motion/RevealOnScroll";
+import { skillCategories } from "../../../lib/tech-badges";
 
 interface ExperienceEntry {
   id: string;
@@ -103,298 +105,328 @@ export function AboutSection() {
       className="scroll-mt-20 mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20"
     >
       {/* Narrative Bio */}
-      <header className="mb-12 max-w-2xl">
-        <h2
-          id="about-heading"
-          className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance"
-        >
-          Building infrastructure{" "}
-          <span className="text-primary">that works.</span>
-        </h2>
-        <div className="mt-6 space-y-4 text-base leading-relaxed text-muted-foreground">
-          <p>
-            I recently graduated Magna Cum Laude from National University -
-            Fairview with a degree in BSIT-MI, based in Caloocan City,
-            Philippines. As a kid, I had a habit of taking apart household
-            electronics to see how they work, though I didn&apos;t exactly
-            repair any of it. Luckily, taking apart software and cloud
-            infrastructure is way easier to repair, which led me to pursue
-            backend development and DevOps.
+      <RevealOnScroll>
+        <header className="mb-12 max-w-3xl">
+          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-tertiary">
+            About Me // Biography
           </p>
-          <p>
-            My main focus is building systems that are fast, reliable, and
-            secure. Right now, I&apos;m looking for entry-level opportunities in
-            DevOps, Cloud Engineering, or Backend Development. If your team is
-            building scalable infrastructure, or just needs someone who loves
-            figuring out how complex systems fit together, I&apos;d love to
-            connect!
-          </p>
-        </div>
-      </header>
+          <h2
+            id="about-heading"
+            className="font-heading text-3xl sm:text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none text-foreground"
+          >
+            BUILDING INFRASTRUCTURE <br />
+            <span className="text-primary">THAT WORKS.</span>
+          </h2>
+          <div className="mt-6 max-w-2xl space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
+            <p>
+              I recently graduated Magna Cum Laude from National University -
+              Fairview with a degree in BSIT-MI, based in Caloocan City,
+              Philippines. As a kid, I had a habit of taking apart household
+              electronics to see how they work, though I didn&apos;t exactly
+              repair any of it. Luckily, taking apart software and cloud
+              infrastructure is way easier to repair, which led me to pursue
+              backend development and DevOps.
+            </p>
+            <p>
+              My main focus is building systems that are fast, reliable, and
+              secure. Right now, I&apos;m looking for entry-level opportunities
+              in DevOps, Cloud Engineering, or Backend Development. If your team
+              is building scalable infrastructure, or just needs someone who
+              loves figuring out how complex systems fit together, I&apos;d love
+              to connect!
+            </p>
+          </div>
+        </header>
+      </RevealOnScroll>
 
       {/* Experience, Skills & Certifications Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Experience & Background Card */}
-        <Card className="min-w-0 rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)] lg:col-span-7">
-          <CardHeader className="border-b border-border">
-            <CardTitle>
-              <h3 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-                Experience &amp; Background
-              </h3>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="absolute top-2 bottom-2 left-[5px] w-px bg-border"
-              />
-              <ol className="space-y-10">
-                {experienceEntries.map((entry) => (
-                  <li key={entry.id} className="relative pl-8">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute top-1.5 left-0 size-3 rounded-none border-2 border-card",
-                        entry.isPrimaryMilestone
-                          ? "bg-primary"
-                          : "bg-muted-foreground/50",
-                      )}
-                    />
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                      <h4 className="font-heading text-lg font-bold text-foreground">
-                        {entry.role}
-                      </h4>
-                      <Badge
-                        variant={entry.isUpcoming ? "outline" : "secondary"}
-                        className="h-auto w-fit shrink-0 rounded-none px-2 py-0.5 font-mono text-xs tabular-nums"
-                      >
-                        {entry.period}
-                      </Badge>
-                    </div>
-                    <div className="mt-1 font-mono text-xs tracking-wider text-muted-foreground">
-                      {entry.organization}
-                    </div>
-                    <p
-                      className={cn(
-                        "mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground",
-                        entry.isUpcoming && "italic",
-                      )}
-                    >
-                      {entry.description}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </CardContent>
-        </Card>
+        <RevealOnScroll className="lg:col-span-7">
+          <HoverLiftCard className="h-full">
+            <Card className="h-full min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+              <CardHeader className="border-b border-border">
+                <CardTitle>
+                  <h3 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                    Experience &amp; Background
+                  </h3>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-2 bottom-2 left-[6px] w-px bg-border"
+                  />
+                  <ol className="space-y-10">
+                    {experienceEntries.map((entry) => (
+                      <li key={entry.id} className="relative pl-8">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute top-1.5 left-0 size-3.5 rounded-full border-2 border-card",
+                            entry.isUpcoming
+                              ? "bg-tertiary"
+                              : entry.isPrimaryMilestone
+                                ? "bg-primary"
+                                : "bg-muted-foreground/50",
+                          )}
+                        />
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                          <h4 className="font-heading text-xl font-bold text-foreground">
+                            {entry.role}
+                          </h4>
+                          <span className="shrink-0 font-mono text-xs sm:text-sm tabular-nums text-tertiary">
+                            {entry.period}
+                          </span>
+                        </div>
+                        <div className="mt-1 font-mono text-xs tracking-wider text-muted-foreground">
+                          {entry.organization}
+                        </div>
+                        <p
+                          className={cn(
+                            "mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground",
+                            entry.isUpcoming && "italic",
+                          )}
+                        >
+                          {entry.description}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </CardContent>
+            </Card>
+          </HoverLiftCard>
+        </RevealOnScroll>
 
         {/* Right Column: Technical Skills & Certifications */}
         <div className="min-w-0 space-y-6 lg:col-span-5">
           {/* Technical Skills Card */}
-          <Card className="rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)]">
-            <CardHeader className="border-b border-border">
-              <CardTitle>
-                <h3 className="font-heading text-lg font-bold text-foreground">
-                  Technical Skills
-                </h3>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Tabs defaultValue={skillCategories[0]?.id ?? "cloud-devops"}>
-                <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-muted p-1 group-data-horizontal/tabs:h-auto">
-                  {skillCategories.map((category) => (
-                    <TabsTrigger
-                      key={category.id}
-                      value={category.id}
-                      className="h-auto min-h-11 flex-none rounded-none px-3 py-2 font-mono text-xs text-muted-foreground data-active:text-foreground"
-                    >
-                      {category.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-
-                {skillCategories.map((category) => (
-                  <TabsContent
-                    key={category.id}
-                    value={category.id}
-                    className="pt-4"
-                  >
-                    <div className="flex flex-wrap gap-2">
-                      {category.skills.map((skill) => (
-                        <Badge
-                          key={skill}
-                          variant={getTechBadgeVariant(skill)}
-                          className="h-auto rounded-none px-2.5 py-1 font-mono text-xs"
+          <RevealOnScroll delay={0.06}>
+            <HoverLiftCard>
+              <Card className="rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)]">
+                <CardHeader className="border-b border-border">
+                  <CardTitle>
+                    <h3 className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 rounded-full bg-tertiary"
+                      />
+                      Technical Skills
+                    </h3>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Tabs defaultValue={skillCategories[0]?.id ?? "cloud-devops"}>
+                    <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-md bg-muted p-1 group-data-horizontal/tabs:h-auto">
+                      {skillCategories.map((category) => (
+                        <TabsTrigger
+                          key={category.id}
+                          value={category.id}
+                          className="h-auto min-h-11 flex-none rounded-sm px-3 py-2 font-mono text-xs text-muted-foreground data-active:text-foreground"
                         >
-                          {skill}
-                        </Badge>
+                          {category.label}
+                        </TabsTrigger>
                       ))}
-                    </div>
-                  </TabsContent>
-                ))}
-              </Tabs>
-            </CardContent>
-          </Card>
+                    </TabsList>
+
+                    {skillCategories.map((category) => (
+                      <TabsContent
+                        key={category.id}
+                        value={category.id}
+                        className="pt-4"
+                      >
+                        <div className="flex flex-wrap gap-2">
+                          {category.skills.map((skill) => (
+                            <TechBadge
+                              key={skill}
+                              tech={skill}
+                              variant="secondary"
+                            />
+                          ))}
+                        </div>
+                      </TabsContent>
+                    ))}
+                  </Tabs>
+                </CardContent>
+              </Card>
+            </HoverLiftCard>
+          </RevealOnScroll>
 
           {/* Certifications Card */}
-          <Card className="rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)]">
-            <CardHeader className="border-b border-border">
-              <CardTitle>
-                <h3 className="font-heading text-lg font-bold text-foreground">
-                  Certifications
-                </h3>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="divide-y divide-border">
-                {certifications.map((cert) => (
-                  <li key={cert.href} className="first:pt-0 last:pb-0 py-1">
-                    <a
-                      href={cert.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex min-h-11 items-start gap-3 rounded-none py-2 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-none border border-border bg-secondary text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-                        <CertificateIcon
-                          className="size-5"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
-                          {cert.title}
-                        </span>
-                        <span className="mt-1 block font-mono text-xs text-muted-foreground">
-                          {cert.issuer}
-                        </span>
-                      </span>
-                      <ArrowUpRightIcon
-                        className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+          <RevealOnScroll delay={0.12}>
+            <HoverLiftCard>
+              <Card className="rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)]">
+                <CardHeader className="border-b border-border">
+                  <CardTitle>
+                    <h3 className="font-heading text-lg font-bold text-foreground">
+                      Certifications
+                    </h3>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="divide-y divide-border">
+                    {certifications.map((cert) => (
+                      <li key={cert.href} className="first:pt-0 last:pb-0 py-1">
+                        <a
+                          href={cert.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex min-h-11 items-start gap-3 rounded-md py-2 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                            <CertificateIcon
+                              className="size-5"
+                              aria-hidden="true"
+                            />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                              {cert.title}
+                            </span>
+                            <span className="mt-1 block font-mono text-xs text-tertiary">
+                              {cert.issuer}
+                            </span>
+                          </span>
+                          <ArrowUpRightIcon
+                            className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </HoverLiftCard>
+          </RevealOnScroll>
         </div>
       </div>
 
       {/* Education & Closing Philosophy */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Education & Honors Card */}
-        <Card className="min-w-0 rounded-none border border-border bg-card py-0 ring-0 shadow-none lg:col-span-7">
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1fr)]">
-            {/* Degree & University */}
-            <div className="flex items-start gap-4 p-6 sm:p-8">
-              <GraduationCapIcon
-                className="mt-0.5 size-8 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div className="min-w-0">
-                <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Education
+        <RevealOnScroll className="lg:col-span-7">
+          <HoverLiftCard className="h-full">
+            <Card className="h-full min-w-0 rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/40">
+              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1fr)]">
+                {/* Degree & University */}
+                <div className="flex items-start gap-4 p-6 sm:p-8">
+                  <GraduationCapIcon
+                    className="mt-0.5 size-8 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                      Education
+                    </div>
+                    <h3 className="mt-2 font-heading text-xl sm:text-2xl font-bold leading-tight text-foreground">
+                      B.S. in Information Technology
+                    </h3>
+                    <p className="mt-1.5 font-mono text-xs text-tertiary">
+                      Mobile &amp; Internet Technologies
+                    </p>
+                    <p className="mt-2 text-sm text-foreground">
+                      National University - Fairview
+                    </p>
+                    <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
+                      GRADUATED: AUG 2026
+                    </p>
+                  </div>
                 </div>
-                <h3 className="mt-2 font-heading text-xl sm:text-2xl font-bold leading-tight text-foreground">
-                  B.S. in Information Technology
-                </h3>
-                <p className="mt-1.5 font-mono text-xs text-muted-foreground">
-                  Mobile &amp; Internet Technologies
-                </p>
-                <p className="mt-2 text-sm text-foreground">
-                  National University - Fairview
-                </p>
-                <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-                  GRADUATED: AUG 2026
-                </p>
+
+                <Separator className="md:hidden" />
+                <Separator orientation="vertical" className="hidden md:block" />
+
+                {/* Honors & Scholar */}
+                <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+                  <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    Honors &amp; Scholar
+                  </div>
+                  <ul className="space-y-3.5">
+                    <li className="flex items-center gap-3">
+                      <TrophyIcon
+                        weight="fill"
+                        className="size-5 shrink-0 text-[var(--accent-gold)]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <div className="text-sm font-semibold text-foreground">
+                          Magna Cum Laude
+                        </div>
+                        <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                          Academic Distinction
+                        </div>
+                      </div>
+                    </li>
+
+                    <li className="flex items-center gap-3">
+                      <CertificateIcon
+                        weight="fill"
+                        className="size-5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <div className="text-sm font-semibold text-foreground">
+                          SM Foundation Scholar
+                        </div>
+                        <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                          Full Academic Scholarship
+                        </div>
+                      </div>
+                    </li>
+
+                    <li className="flex items-center gap-3">
+                      <MedalIcon
+                        weight="fill"
+                        className="size-5 shrink-0 text-tertiary"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <div className="text-sm font-semibold text-foreground">
+                          Consistent Dean&apos;s Lister
+                        </div>
+                        <div className="font-mono text-xs uppercase tracking-wider tabular-nums text-muted-foreground">
+                          2022 - 2026 Honor Roll
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
               </div>
-            </div>
-
-            <Separator className="md:hidden" />
-            <Separator orientation="vertical" className="hidden md:block" />
-
-            {/* Honors & Scholar */}
-            <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
-              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                Honors &amp; Scholar
-              </div>
-              <ul className="space-y-3.5">
-                <li className="flex items-center gap-3">
-                  <TrophyIcon
-                    weight="fill"
-                    className="size-5 shrink-0 text-[var(--accent-gold)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">
-                      Magna Cum Laude
-                    </div>
-                    <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                      Academic Distinction
-                    </div>
-                  </div>
-                </li>
-
-                <li className="flex items-center gap-3">
-                  <CertificateIcon
-                    weight="fill"
-                    className="size-5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">
-                      SM Foundation Scholar
-                    </div>
-                    <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                      Full Academic Scholarship
-                    </div>
-                  </div>
-                </li>
-
-                <li className="flex items-center gap-3">
-                  <MedalIcon
-                    weight="fill"
-                    className="size-5 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <div className="text-sm font-semibold text-foreground">
-                      Consistent Dean&apos;s Lister
-                    </div>
-                    <div className="font-mono text-xs uppercase tracking-wider tabular-nums text-muted-foreground">
-                      2022 - 2026 Honor Roll
-                    </div>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </Card>
+            </Card>
+          </HoverLiftCard>
+        </RevealOnScroll>
 
         {/* Closing Quote Card */}
-        <Card className="relative min-h-[180px] min-w-0 flex flex-col justify-center overflow-hidden rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)] lg:col-span-5">
-          <QuotesIcon
-            weight="fill"
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 -bottom-4 size-36 text-foreground opacity-[0.04] select-none"
-          />
-          <CardContent className="relative z-10">
-            <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-              Philosophy
-            </div>
-            <h3 className="mt-3 font-heading text-2xl sm:text-3xl font-black italic tracking-tight text-primary">
-              &ldquo;Que sera, sera.&rdquo;
-            </h3>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Whatever will be, will be. Embrace adaptability, focus on what you
-              can control, and leave the rest to unfold.
-            </p>
-          </CardContent>
-        </Card>
+        <RevealOnScroll delay={0.08} className="lg:col-span-5">
+          <HoverLiftCard className="h-full">
+            <Card className="relative h-full min-h-[180px] min-w-0 flex flex-col justify-center overflow-hidden rounded-lg border border-border bg-card ring-0 shadow-none transition-colors hover:border-primary/40 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+              <QuotesIcon
+                weight="fill"
+                aria-hidden="true"
+                className="pointer-events-none absolute right-4 -bottom-4 size-36 text-foreground opacity-[0.04] select-none"
+              />
+              <CardContent className="relative z-10">
+                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-tertiary"
+                  />
+                  Philosophy
+                </div>
+                <h3 className="mt-3 font-heading text-2xl sm:text-3xl font-black italic tracking-tight text-primary">
+                  &ldquo;Que sera, sera.&rdquo;
+                </h3>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                  Whatever will be, will be. Embrace adaptability, focus on what
+                  you can control, and leave the rest to unfold.
+                </p>
+              </CardContent>
+            </Card>
+          </HoverLiftCard>
+        </RevealOnScroll>
       </div>
     </section>
   );

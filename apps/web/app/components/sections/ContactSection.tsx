@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { RevealOnScroll } from "../../../components/motion/RevealOnScroll";
 
 export function ContactSection() {
   const [submitState, setSubmitState] = useState<"idle" | "success" | "error">(
@@ -93,237 +94,243 @@ export function ContactSection() {
       aria-labelledby="contact-heading"
       className="scroll-mt-20 mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20"
     >
-      <header className="mb-12 max-w-2xl">
-        <Badge
-          variant="outline"
-          className="mb-4 h-auto rounded-none border-border px-3 py-1 font-mono text-xs uppercase tracking-wider text-foreground"
-        >
-          <span
-            aria-hidden="true"
-            className="size-2 rounded-full bg-tertiary"
-          />
-          Status: Available
-        </Badge>
-        <h2
-          id="contact-heading"
-          className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance"
-        >
-          Get in <span className="text-primary">Touch</span>
-        </h2>
-        <p className="mt-4 text-base sm:text-lg text-muted-foreground">
-          Want to discuss a project, ask about my work, or just talk tech? Send
-          me a message.
-        </p>
-      </header>
+      <RevealOnScroll>
+        <header className="mb-12 max-w-2xl">
+          <Badge
+            variant="outline"
+            className="mb-4 h-auto rounded-full border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wider text-tertiary"
+          >
+            <span
+              aria-hidden="true"
+              className="size-2 rounded-full bg-tertiary"
+            />
+            Status: Available
+          </Badge>
+          <h2
+            id="contact-heading"
+            className="font-heading text-3xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-foreground text-balance"
+          >
+            Get in <span className="text-primary">Touch</span>
+          </h2>
+          <p className="mt-4 text-base sm:text-lg text-muted-foreground">
+            Want to discuss a project, ask about my work, or just talk tech?
+            Send me a message.
+          </p>
+        </header>
+      </RevealOnScroll>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Contact Form Card */}
-        <Card className="min-w-0 rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)] lg:col-span-7">
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <FieldGroup>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <RevealOnScroll className="lg:col-span-7">
+          <Card className="min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <FieldGroup>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel
+                        htmlFor="contact-name"
+                        className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                      >
+                        Name
+                      </FieldLabel>
+                      <Input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder="Jane Rivera"
+                        required
+                        disabled={pending}
+                        className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                      />
+                    </Field>
+
+                    <Field>
+                      <FieldLabel
+                        htmlFor="contact-email"
+                        className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+                      >
+                        Email
+                      </FieldLabel>
+                      <Input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        spellCheck={false}
+                        placeholder="name@company.com"
+                        required
+                        disabled={pending}
+                        className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                      />
+                    </Field>
+                  </div>
+
                   <Field>
                     <FieldLabel
-                      htmlFor="contact-name"
+                      htmlFor="contact-subject"
                       className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
                     >
-                      Name
+                      Subject
                     </FieldLabel>
                     <Input
-                      id="contact-name"
-                      name="name"
+                      id="contact-subject"
+                      name="subject"
                       type="text"
-                      autoComplete="name"
-                      placeholder="Jane Rivera"
+                      placeholder="Backend / Cloud Role Inquiry"
                       required
                       disabled={pending}
-                      className="min-h-11 h-11 rounded-none border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                      className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
                     />
                   </Field>
 
                   <Field>
                     <FieldLabel
-                      htmlFor="contact-email"
+                      htmlFor="contact-message"
                       className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
                     >
-                      Email
+                      Message
                     </FieldLabel>
-                    <Input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      spellCheck={false}
-                      placeholder="name@company.com"
+                    <Textarea
+                      id="contact-message"
+                      name="message"
+                      rows={4}
+                      placeholder="Share project scope or role details…"
                       required
                       disabled={pending}
-                      className="min-h-11 h-11 rounded-none border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                      className="min-h-28 rounded-md border-input text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring"
                     />
                   </Field>
+                </FieldGroup>
+
+                <div>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={pending}
+                    className="min-h-11 bg-primary text-primary-foreground hover:bg-primary-hover px-6 text-sm font-semibold"
+                  >
+                    {pending ? (
+                      <>
+                        <Spinner
+                          className="size-4"
+                          aria-hidden="true"
+                          role={undefined}
+                          aria-label={undefined}
+                        />
+                        Sending…
+                      </>
+                    ) : (
+                      <>
+                        Send Message
+                        <PaperPlaneTiltIcon aria-hidden="true" />
+                      </>
+                    )}
+                  </Button>
                 </div>
 
-                <Field>
-                  <FieldLabel
-                    htmlFor="contact-subject"
-                    className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
-                  >
-                    Subject
-                  </FieldLabel>
-                  <Input
-                    id="contact-subject"
-                    name="subject"
-                    type="text"
-                    placeholder="Backend / Cloud Role Inquiry"
-                    required
-                    disabled={pending}
-                    className="min-h-11 h-11 rounded-none border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
-                  />
-                </Field>
-
-                <Field>
-                  <FieldLabel
-                    htmlFor="contact-message"
-                    className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
-                  >
-                    Message
-                  </FieldLabel>
-                  <Textarea
-                    id="contact-message"
-                    name="message"
-                    rows={4}
-                    placeholder="Share project scope or role details…"
-                    required
-                    disabled={pending}
-                    className="min-h-28 rounded-none border-input text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring"
-                  />
-                </Field>
-              </FieldGroup>
-
-              <div>
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={pending}
-                  className="min-h-11 bg-primary text-primary-foreground hover:bg-primary-hover px-6 text-sm font-semibold"
-                >
-                  {pending ? (
-                    <>
-                      <Spinner
-                        className="size-4"
+                <div aria-live="polite">
+                  {submitState === "success" && (
+                    <Alert className="rounded-md border-tertiary/50 bg-card text-foreground">
+                      <CheckCircleIcon
                         aria-hidden="true"
-                        role={undefined}
-                        aria-label={undefined}
+                        className="text-tertiary"
                       />
-                      Sending…
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <PaperPlaneTiltIcon aria-hidden="true" />
-                    </>
+                      <AlertTitle>Message transmitted</AlertTitle>
+                      <AlertDescription>
+                        Message transmitted successfully.
+                      </AlertDescription>
+                    </Alert>
                   )}
-                </Button>
-              </div>
 
-              <div aria-live="polite">
-                {submitState === "success" && (
-                  <Alert className="rounded-none border-tertiary/50 bg-card text-foreground">
-                    <CheckCircleIcon
-                      aria-hidden="true"
-                      className="text-tertiary"
-                    />
-                    <AlertTitle>Message transmitted</AlertTitle>
-                    <AlertDescription>
-                      Message transmitted successfully.
-                    </AlertDescription>
-                  </Alert>
-                )}
-
-                {submitState === "error" && (
-                  <Alert variant="destructive" className="rounded-none">
-                    <WarningCircleIcon aria-hidden="true" />
-                    <AlertTitle>Delivery failed</AlertTitle>
-                    <AlertDescription>{errorMessage}</AlertDescription>
-                  </Alert>
-                )}
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+                  {submitState === "error" && (
+                    <Alert variant="destructive" className="rounded-md">
+                      <WarningCircleIcon aria-hidden="true" />
+                      <AlertTitle>Delivery failed</AlertTitle>
+                      <AlertDescription>{errorMessage}</AlertDescription>
+                    </Alert>
+                  )}
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </RevealOnScroll>
 
         {/* Direct Contact Details Card */}
-        <Card className="min-w-0 rounded-none border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)] lg:col-span-5">
-          <CardContent className="space-y-6">
-            <div className="space-y-5">
-              <div className="flex items-start gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-none border border-border bg-secondary text-primary">
-                  <AtIcon className="size-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    E-mail
-                  </p>
-                  <a
-                    href="mailto:juvanpaulo1@gmail.com"
-                    className="min-h-11 inline-flex items-center font-heading text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring break-all"
-                  >
-                    juvanpaulo1@gmail.com
-                  </a>
+        <RevealOnScroll delay={0.08} className="lg:col-span-5">
+          <Card className="min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+            <CardContent className="space-y-6">
+              <div className="space-y-5">
+                <div className="flex items-start gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-primary">
+                    <AtIcon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                      E-mail
+                    </p>
+                    <a
+                      href="mailto:juvanpaulo1@gmail.com"
+                      className="min-h-11 inline-flex items-center font-heading text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring break-all"
+                    >
+                      juvanpaulo1@gmail.com
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-primary">
+                    <MapPinIcon className="size-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                      Location
+                    </p>
+                    <p className="mt-1 font-heading text-sm font-medium text-foreground">
+                      Caloocan City, PH // Remote
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-none border border-border bg-secondary text-primary">
-                  <MapPinIcon className="size-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Location
-                  </p>
-                  <p className="mt-1 font-heading text-sm font-medium text-foreground">
-                    Caloocan City, PH // Remote
-                  </p>
-                </div>
+              <Separator />
+
+              <div className="flex flex-col gap-2">
+                <a
+                  href="https://github.com/naori11"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    buttonVariants({ variant: "ghost" }),
+                    "w-full justify-between min-h-11 rounded-md px-3 text-sm font-heading text-foreground hover:text-primary",
+                  )}
+                >
+                  <span>GitHub</span>
+                  <ArrowSquareOutIcon
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/juvan-emanuel-paulo/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    buttonVariants({ variant: "ghost" }),
+                    "w-full justify-between min-h-11 rounded-md px-3 text-sm font-heading text-foreground hover:text-primary",
+                  )}
+                >
+                  <span>LinkedIn</span>
+                  <ArrowSquareOutIcon
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </a>
               </div>
-            </div>
-
-            <Separator />
-
-            <div className="flex flex-col gap-2">
-              <a
-                href="https://github.com/naori11"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "w-full justify-between min-h-11 rounded-none px-3 text-sm font-heading text-foreground hover:text-primary",
-                )}
-              >
-                <span>GitHub</span>
-                <ArrowSquareOutIcon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/juvan-emanuel-paulo/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "w-full justify-between min-h-11 rounded-none px-3 text-sm font-heading text-foreground hover:text-primary",
-                )}
-              >
-                <span>LinkedIn</span>
-                <ArrowSquareOutIcon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </a>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </RevealOnScroll>
       </div>
     </section>
   );

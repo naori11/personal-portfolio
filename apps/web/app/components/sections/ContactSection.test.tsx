@@ -44,8 +44,13 @@ describe("ContactSection", () => {
     expect(container.querySelector("h1")).toBeNull();
     expect(
       screen.getByRole("heading", { level: 2, name: /get in touch/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Status: Available")).toBeInTheDocument();
+    ).toHaveClass("md:text-7xl");
+    const statusText = screen.getByText("Status: Available");
+    expect(statusText).toBeInTheDocument();
+    expect(statusText.closest('[data-slot="badge"]')).toHaveClass(
+      "rounded-full",
+      "text-tertiary",
+    );
 
     const emailLink = screen.getByRole("link", {
       name: "juvanpaulo1@gmail.com",
