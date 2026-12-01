@@ -1,242 +1,263 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { navContainer, navItem } from "../lib/motion";
 import { useState } from "react";
-import { useTheme } from "./ThemeProvider";
+import { motion } from "framer-motion";
+import {
+  GithubLogoIcon,
+  LinkedinLogoIcon,
+  ListIcon,
+  MoonIcon,
+  SunIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { cn } from "cn";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from "@/components/ui/navigation-menu";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { navContainer, navItem } from "../lib/motion";
 import { useScrollSpy } from "../lib/use-scroll-spy";
+import { useTheme } from "./ThemeProvider";
+
+const NAV_ITEMS = [
+  { id: "home", label: "Home" },
+  { id: "projects", label: "Projects" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { activeSection, scrollToSection } = useScrollSpy(SECTION_IDS);
 
-  const { activeSection, scrollToSection } = useScrollSpy([
-    "home",
-    "projects",
-    "about",
-    "contact",
-  ]);
   const isActive = (id: string) => activeSection === id;
+  const themeLabel =
+    theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    id: string,
+    closeMobile = false,
+  ) => {
+    event.preventDefault();
+    scrollToSection(id);
+    if (closeMobile) {
+      setMobileMenuOpen(false);
+    }
+  };
 
   return (
-    <motion.nav
-      className="fixed top-0 w-full z-50 bg-[var(--background)]/60 backdrop-blur-xl shadow-2xl shadow-[var(--primary)]/20"
+    <motion.header
+      className="fixed top-0 inset-x-0 z-50 border-b border-border bg-background/95 shadow-none supports-[backdrop-filter]:bg-background/85 supports-[backdrop-filter]:backdrop-blur-md"
       initial="hidden"
       animate="visible"
       variants={navContainer}
     >
-      <div className="flex justify-between items-center px-4 sm:px-8 py-4 max-w-7xl mx-auto">
+      <div className="flex h-16 items-center justify-between px-4 sm:px-8 max-w-7xl mx-auto">
         {/* Branding - Left */}
         <motion.div variants={navItem}>
           <a
             href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection("home");
-            }}
-            className="text-lg sm:text-xl font-black tracking-tighter text-[var(--primary)] uppercase font-[family-name:var(--font-space-grotesk)]"
+            onClick={(e) => handleNavClick(e, "home")}
+            className="inline-flex min-h-11 items-center text-lg sm:text-xl font-black tracking-tighter text-primary uppercase font-heading focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             JUVAN.TECH
           </a>
         </motion.div>
 
         {/* Navigation Links - Desktop */}
-        <div className="hidden md:flex items-center gap-8 font-[family-name:var(--font-space-grotesk)] font-bold tracking-tight">
-          <motion.div variants={navItem} className="relative">
-            <a
-              href="#home"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("home");
-              }}
-              className={
-                isActive("home")
-                  ? "text-[var(--primary)] pb-1"
-                  : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
-              }
-            >
-              Home
-            </a>
-            {isActive("home") && (
-              <motion.div
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
-                layoutId="navbar-indicator"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
-          </motion.div>
-          <motion.div variants={navItem} className="relative">
-            <a
-              href="#projects"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("projects");
-              }}
-              className={
-                isActive("projects")
-                  ? "text-[var(--primary)] pb-1"
-                  : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
-              }
-            >
-              Projects
-            </a>
-            {isActive("projects") && (
-              <motion.div
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
-                layoutId="navbar-indicator"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
-          </motion.div>
-          <motion.div variants={navItem} className="relative">
-            <a
-              href="#about"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("about");
-              }}
-              className={
-                isActive("about")
-                  ? "text-[var(--primary)] pb-1"
-                  : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
-              }
-            >
-              About
-            </a>
-            {isActive("about") && (
-              <motion.div
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
-                layoutId="navbar-indicator"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
-          </motion.div>
-          <motion.div variants={navItem} className="relative">
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("contact");
-              }}
-              className={
-                isActive("contact")
-                  ? "text-[var(--primary)] pb-1"
-                  : "text-[var(--secondary)] hover:text-[var(--primary)] transition-colors pb-1"
-              }
-            >
-              Contact
-            </a>
-            {isActive("contact") && (
-              <motion.div
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--primary)]"
-                layoutId="navbar-indicator"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-              />
-            )}
-          </motion.div>
-        </div>
+        <NavigationMenu
+          className="hidden md:flex"
+          aria-label="Primary navigation"
+        >
+          <NavigationMenuList className="gap-6 font-heading font-bold tracking-tight">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item.id);
+              return (
+                <NavigationMenuItem key={item.id}>
+                  <NavigationMenuLink
+                    href={`#${item.id}`}
+                    active={active}
+                    aria-current={active ? "page" : undefined}
+                    onClick={(e) => handleNavClick(e, item.id)}
+                    className={cn(
+                      "relative inline-flex min-h-11 items-center px-2 text-sm font-heading font-bold transition-colors rounded-md bg-transparent hover:bg-transparent focus:bg-transparent data-active:bg-transparent data-active:hover:bg-transparent data-active:focus:bg-transparent",
+                      active
+                        ? "text-primary"
+                        : "text-muted-foreground hover:text-primary",
+                    )}
+                  >
+                    {item.label}
+                    {active && (
+                      <motion.span
+                        aria-hidden="true"
+                        className="absolute bottom-1.5 left-2 right-2 h-0.5 bg-primary"
+                        layoutId="navbar-indicator"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              );
+            })}
+          </NavigationMenuList>
+        </NavigationMenu>
 
-        {/* Right Side - Terminal, Profile, Mobile Menu */}
-        <div className="flex items-center gap-2 sm:gap-4">
-          <button
-            onClick={toggleTheme}
-            className="p-2 text-[var(--primary)] hover:bg-[var(--surface-variant)]/50 transition-all rounded mr-2"
-            aria-label="Toggle theme"
-          >
-            <span className="material-symbols-outlined">
-              {theme === "dark" ? "light_mode" : "dark_mode"}
-            </span>
-          </button>
-          <a
-            href="https://github.com/naori11"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-[var(--primary)] hover:bg-[var(--surface-variant)]/50 transition-all rounded"
-          >
-            <span className="material-symbols-outlined">code</span>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/juvan-emanuel-paulo/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-[var(--primary)] hover:bg-[var(--surface-variant)]/50 transition-all rounded"
-          >
-            <span className="material-symbols-outlined">open_in_new</span>
-          </a>
+        {/* Right Side - Theme Toggle, Socials, Mobile Menu */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={toggleTheme}
+                    aria-label={themeLabel}
+                    className="min-h-11 min-w-11 text-primary hover:bg-muted/50 hover:text-primary"
+                  />
+                }
+              >
+                {theme === "dark" ? (
+                  <SunIcon className="size-5" aria-hidden="true" />
+                ) : (
+                  <MoonIcon className="size-5" aria-hidden="true" />
+                )}
+              </TooltipTrigger>
+              <TooltipContent>{themeLabel}</TooltipContent>
+            </Tooltip>
 
-          {/* Mobile Menu Button */}
-          <motion.button
-            variants={navItem}
-            aria-label="Toggle navigation menu"
-            className="md:hidden p-2 hover:bg-[var(--surface-variant)]/50 transition-all duration-300 text-[var(--primary)]"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            whileTap={{ scale: 0.95 }}
-          >
-            <span className="material-symbols-outlined">
-              {mobileMenuOpen ? "close" : "menu"}
-            </span>
-          </motion.button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <a
+                    href="https://github.com/naori11"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    className={cn(
+                      buttonVariants({ variant: "ghost", size: "icon" }),
+                      "min-h-11 min-w-11 text-primary hover:bg-muted/50 hover:text-primary",
+                    )}
+                  />
+                }
+              >
+                <GithubLogoIcon className="size-5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>GitHub profile</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <a
+                    href="https://www.linkedin.com/in/juvan-emanuel-paulo/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                    className={cn(
+                      buttonVariants({ variant: "ghost", size: "icon" }),
+                      "min-h-11 min-w-11 text-primary hover:bg-muted/50 hover:text-primary",
+                    )}
+                  />
+                }
+              >
+                <LinkedinLogoIcon className="size-5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>LinkedIn profile</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+
+          {/* Mobile Menu Drawer */}
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden min-h-11 min-w-11 text-primary hover:bg-muted/50 hover:text-primary"
+                  aria-label="Toggle navigation menu"
+                  aria-expanded={mobileMenuOpen}
+                />
+              }
+            >
+              <ListIcon className="size-5" aria-hidden="true" />
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              showCloseButton={false}
+              className="border-l border-border bg-background shadow-none"
+            >
+              <SheetHeader className="flex-row items-center justify-between border-b border-border px-4 py-3">
+                <SheetTitle className="font-heading text-sm font-bold uppercase tracking-wider text-foreground">
+                  Navigation
+                </SheetTitle>
+                <SheetClose
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="min-h-11 min-w-11 text-primary hover:bg-muted/50 hover:text-primary"
+                      aria-label="Close navigation menu"
+                    />
+                  }
+                >
+                  <XIcon className="size-5" aria-hidden="true" />
+                </SheetClose>
+              </SheetHeader>
+              <nav
+                aria-label="Mobile navigation"
+                className="flex flex-col gap-1 p-4"
+              >
+                {NAV_ITEMS.map((item) => {
+                  const active = isActive(item.id);
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={(e) => handleNavClick(e, item.id, true)}
+                      className={cn(
+                        buttonVariants({ variant: "ghost" }),
+                        "w-full justify-start min-h-11 text-sm font-heading font-bold",
+                        active
+                          ? "bg-muted text-primary"
+                          : "text-muted-foreground hover:bg-muted/50 hover:text-primary",
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })}
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-[var(--background)]/95 backdrop-blur-xl border-t border-[var(--outline-variant)]/15"
-          >
-            <div className="flex flex-col px-4 py-4 gap-4 font-[family-name:var(--font-space-grotesk)] font-bold">
-              <a
-                href="#home"
-                className={`py-2 px-4 rounded transition-colors ${isActive("home") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("home");
-                  setMobileMenuOpen(false);
-                }}
-              >
-                Home
-              </a>
-              <a
-                href="#projects"
-                className={`py-2 px-4 rounded transition-colors ${isActive("projects") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("projects");
-                  setMobileMenuOpen(false);
-                }}
-              >
-                Projects
-              </a>
-              <a
-                href="#about"
-                className={`py-2 px-4 rounded transition-colors ${isActive("about") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("about");
-                  setMobileMenuOpen(false);
-                }}
-              >
-                About
-              </a>
-              <a
-                href="#contact"
-                className={`py-2 px-4 rounded transition-colors ${isActive("contact") ? "text-[var(--primary)] bg-[var(--surface-variant)]/50" : "text-[var(--secondary)] hover:text-[var(--primary)] hover:bg-[var(--surface-variant)]/30"}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("contact");
-                  setMobileMenuOpen(false);
-                }}
-              >
-                Contact
-              </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+    </motion.header>
   );
 }

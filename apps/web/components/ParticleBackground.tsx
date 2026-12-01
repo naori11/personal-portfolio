@@ -2,6 +2,25 @@
 
 import { useEffect, useRef } from "react";
 
+interface Particle {
+  x: number;
+  y: number;
+  directionX: number;
+  directionY: number;
+  size: number;
+}
+
+const NUM_PARTICLES = 70;
+const CONNECTION_DISTANCE = 120;
+const FALLBACK_COLOR = "#adb7cf";
+
+function readParticleColor(): string {
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue("--muted-foreground")
+    .trim();
+  return value || FALLBACK_COLOR;
+}
+
 export function ParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -11,79 +30,78 @@ export function ParticleBackground() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let particlesArray: Particle[] = [];
-    const numParticles = 70;
+    const reducedMotionQuery = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    );
+    if (reducedMotionQuery?.matches) {
+      return;
+    }
+
+    let rafId: number | null = null;
+    let isDisposed = false;
+    let particleColor = readParticleColor();
+    let particles: Particle[] = [];
 
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
     };
-    window.addEventListener("resize", resize);
-    resize();
-
-    class Particle {
-      x: number;
-      y: number;
-      directionX: number;
-      directionY: number;
-      size: number;
-
-      constructor() {
-        this.x = Math.random() * canvas!.width;
-        this.y = Math.random() * canvas!.height;
-        this.directionX = (Math.random() - 0.5) * 0.5;
-        this.directionY = (Math.random() - 0.5) * 0.5;
-        this.size = Math.random() * 2 + 0.5;
-      }
-
-      update() {
-        if (this.x > canvas!.width || this.x < 0)
-          this.directionX = -this.directionX;
-        if (this.y > canvas!.height || this.y < 0)
-          this.directionY = -this.directionY;
-        this.x += this.directionX;
-        this.y += this.directionY;
-      }
-
-      draw() {
-        if (!ctx) return;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        // Using terminal-muted color approx for dots (adjust alpha to match theme)
-        ctx.fillStyle = "rgba(185, 199, 223, 0.3)";
-        ctx.fill();
-      }
-    }
 
     const init = () => {
-      particlesArray = [];
-      for (let i = 0; i < numParticles; i++) {
-        particlesArray.push(new Particle());
+      particles = [];
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          directionX: (Math.random() - 0.5) * 0.5,
+          directionY: (Math.random() - 0.5) * 0.5,
+          size: Math.random() * 2 + 0.5,
+        });
+      }
+    };
+
+    const stopAnimation = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
     };
 
     const animate = () => {
-      requestAnimationFrame(animate);
+      if (isDisposed || document.hidden || reducedMotionQuery?.matches) {
+        rafId = null;
+        return;
+      }
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      for (let i = 0; i < particlesArray.length; i++) {
-        const pI = particlesArray[i];
+      for (let i = 0; i < particles.length; i++) {
+        const pI = particles[i];
         if (!pI) continue;
 
-        pI.update();
-        pI.draw();
+        if (pI.x > canvas.width || pI.x < 0) pI.directionX = -pI.directionX;
+        if (pI.y > canvas.height || pI.y < 0) pI.directionY = -pI.directionY;
+        pI.x += pI.directionX;
+        pI.y += pI.directionY;
 
-        for (let j = i; j < particlesArray.length; j++) {
-          const pJ = particlesArray[j];
+        ctx.beginPath();
+        ctx.arc(pI.x, pI.y, pI.size, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.24;
+        ctx.fillStyle = particleColor;
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const pJ = particles[j];
           if (!pJ) continue;
 
           const dx = pI.x - pJ.x;
           const dy = pI.y - pJ.y;
           const distance = Math.sqrt(dx * dx + dy * dy);
 
-          if (distance < 120) {
+          if (distance < CONNECTION_DISTANCE) {
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(185, 199, 223, ${1 - distance / 120})`;
+            ctx.globalAlpha = (1 - distance / CONNECTION_DISTANCE) * 0.22;
+            ctx.strokeStyle = particleColor;
             ctx.lineWidth = 0.5;
             ctx.moveTo(pI.x, pI.y);
             ctx.lineTo(pJ.x, pJ.y);
@@ -91,13 +109,66 @@ export function ParticleBackground() {
           }
         }
       }
+
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(animate);
     };
 
+    const startAnimation = () => {
+      if (
+        isDisposed ||
+        document.hidden ||
+        reducedMotionQuery?.matches ||
+        rafId !== null
+      ) {
+        return;
+      }
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    };
+
+    const handleReducedMotionChange = () => {
+      if (reducedMotionQuery?.matches) {
+        stopAnimation();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      } else {
+        startAnimation();
+      }
+    };
+
+    const themeObserver = new MutationObserver(() => {
+      particleColor = readParticleColor();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    reducedMotionQuery?.addEventListener?.("change", handleReducedMotionChange);
+
+    resize();
     init();
-    animate();
+    startAnimation();
 
     return () => {
+      isDisposed = true;
+      stopAnimation();
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      reducedMotionQuery?.removeEventListener?.(
+        "change",
+        handleReducedMotionChange,
+      );
+      themeObserver.disconnect();
     };
   }, []);
 

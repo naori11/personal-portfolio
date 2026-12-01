@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -40,14 +41,16 @@ describe("ResumeModal", () => {
 
   it("exposes accessible dialog semantics and direct PDF links", async () => {
     const returnFocusRef = createRef<HTMLElement>();
-    render(
+    const { container } = render(
       <ResumeModal open onClose={vi.fn()} returnFocusRef={returnFocusRef} />,
     );
 
-    expect(screen.getByRole("dialog", { name: "View resume" })).toHaveAttribute(
-      "aria-modal",
-      "true",
-    );
+    const dialog = screen.getByRole("dialog", { name: "View resume" });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute("aria-labelledby");
+    expect(dialog).toHaveAttribute("aria-describedby");
+    expect(container).toHaveAttribute("aria-hidden", "true");
+    expect(container).toHaveAttribute("data-base-ui-inert");
 
     const openPdf = screen.getByRole("link", { name: "Open PDF" });
     expect(openPdf).toHaveAttribute("href", "/assets/resume.pdf");
@@ -61,9 +64,7 @@ describe("ResumeModal", () => {
     expect(screen.getByTestId("pdf-viewer")).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Close resume" }),
-      ).toHaveFocus();
+      expect(openPdf).toHaveFocus();
     });
   });
 
@@ -106,7 +107,8 @@ describe("ResumeModal", () => {
     ).toBeInTheDocument();
   });
 
-  it("closes on Escape and backdrop interaction", () => {
+  it("closes on Escape and backdrop interaction", async () => {
+    const user = userEvent.setup();
     const onClose = vi.fn();
     const returnFocusRef = createRef<HTMLElement>();
     render(
@@ -116,7 +118,9 @@ describe("ResumeModal", () => {
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByTestId("resume-backdrop"));
+    const overlay = document.querySelector("[data-slot='dialog-overlay']");
+    expect(overlay).not.toBeNull();
+    await user.click(overlay as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
@@ -130,7 +134,7 @@ describe("ResumeModal", () => {
       <ResumeModal open onClose={vi.fn()} returnFocusRef={returnFocusRef} />,
     );
 
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.body.style.overflowY).toBe("hidden");
 
     rerender(
       <ResumeModal
@@ -141,7 +145,7 @@ describe("ResumeModal", () => {
     );
 
     await waitFor(() => {
-      expect(document.body.style.overflow).toBe("");
+      expect(document.body.style.overflowY).toBe("");
       expect(trigger).toHaveFocus();
     });
 
@@ -149,6 +153,7 @@ describe("ResumeModal", () => {
   });
 
   it("wraps focus from the final control to the first control", async () => {
+    const user = userEvent.setup();
     const returnFocusRef = createRef<HTMLElement>();
     render(
       <ResumeModal open onClose={vi.fn()} returnFocusRef={returnFocusRef} />,
@@ -158,14 +163,15 @@ describe("ResumeModal", () => {
     const preview = screen.getByRole("region", { name: "Resume preview" });
 
     preview.focus();
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Tab" });
-    expect(openPdf).toHaveFocus();
+    await user.tab();
+    await waitFor(() => {
+      expect(openPdf).toHaveFocus();
+    });
 
     openPdf.focus();
-    fireEvent.keyDown(screen.getByRole("dialog"), {
-      key: "Tab",
-      shiftKey: true,
+    await user.tab({ shift: true });
+    await waitFor(() => {
+      expect(preview).toHaveFocus();
     });
-    expect(preview).toHaveFocus();
   });
 });

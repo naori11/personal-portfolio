@@ -1,631 +1,472 @@
 "use client";
 
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { easings } from "../../../lib/motion";
-import { getTechBadgeStyle } from "../../../lib/tech-badges";
-import { useTheme } from "../../../components/ThemeProvider";
+import {
+  ArrowUpRightIcon,
+  CertificateIcon,
+  GraduationCapIcon,
+  MedalIcon,
+  TrophyIcon,
+} from "@phosphor-icons/react";
+import { cn } from "cn";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TechBadge } from "../../../components/TechBadge";
+import { HoverLiftCard } from "../../../components/motion/HoverLiftCard";
+import { RevealOnScroll } from "../../../components/motion/RevealOnScroll";
+import { skillCategories } from "../../../lib/tech-badges";
 
-const techCategories = [
+interface ExperienceEntry {
+  id: string;
+  role: string;
+  period: string;
+  organization: string;
+  description: string;
+  isUpcoming?: boolean;
+  isPrimaryMilestone?: boolean;
+}
+
+interface CertificationItem {
+  title: string;
+  issuer: string;
+  provider: "microsoft" | "oracle";
+  href: string;
+}
+
+function CertificationProviderLogo({
+  provider,
+}: {
+  provider: CertificationItem["provider"];
+}) {
+  if (provider === "microsoft") {
+    return (
+      <svg
+        viewBox="0 0 23 23"
+        aria-hidden="true"
+        className="size-5 shrink-0"
+        data-provider="microsoft"
+      >
+        <rect x="1" y="1" width="10" height="10" fill="#F25022" />
+        <rect x="12" y="1" width="10" height="10" fill="#7FBA00" />
+        <rect x="1" y="12" width="10" height="10" fill="#00A4EF" />
+        <rect x="12" y="12" width="10" height="10" fill="#FFB900" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="size-5 shrink-0 text-[#C74634] dark:text-[#FF5B45]"
+      data-provider="oracle"
+    >
+      <rect
+        x="2.25"
+        y="6.75"
+        width="19.5"
+        height="10.5"
+        rx="5.25"
+        stroke="currentColor"
+        strokeWidth="3.2"
+      />
+    </svg>
+  );
+}
+
+const experienceEntries: readonly ExperienceEntry[] = [
   {
-    title: "Cloud & DevOps",
-    techs: [
-      "DOCKER",
-      "TERRAFORM",
-      "LINUX",
-      "NETWORKING",
-      "AZURE",
-      "GITHUB ACTIONS",
-      "GOOGLE CLOUD",
-    ],
+    id: "upcoming-2027",
+    role: "Upcoming Role",
+    period: "STARTING 2027",
+    organization: "I AM EMPLOYED NEXT YEAR",
+    description: "Details soon!",
+    isUpcoming: true,
+    isPrimaryMilestone: true,
   },
   {
-    title: "Languages",
-    techs: ["PYTHON", "JAVASCRIPT", "PHP"],
+    id: "genwatt-apprenticeship",
+    role: "Backend Developer (Apprenticeship)",
+    period: "JUN 2026 - AUG 2026",
+    organization: "GENWATT ENERGY SOLUTIONS",
+    description:
+      "Migrating OCPP API services and compute instances from Azure to GCP. Hardening GCP Compute instances with strict firewall rules and reverse proxies, while automating staging and production deployments via GitHub Actions CI/CD pipelines.",
+    isPrimaryMilestone: true,
   },
   {
-    title: "Frameworks & Library",
-    techs: ["NEXT.JS", "FLUTTER", "FASTAPI", "TAILWIND CSS", "TURBOREPO"],
+    id: "genwatt-intern",
+    role: "Backend Developer Intern",
+    period: "JAN 2026 - MAY 2026",
+    organization: "GENWATT ENERGY SOLUTIONS",
+    description:
+      "Developed backend architecture for the EV charger booking application. Integrated PayMongo payment gateway APIs for secure transaction processing and configured physical chargers using SteVe OCPP server endpoints.",
   },
   {
-    title: "Backend & Databases",
-    techs: ["SUPABASE", "MYSQL", "POSTGRESQL", "GEMINI API", "GITHUB API"],
+    id: "nu-pbl2",
+    role: "Lead Student Developer - Capstone (PBL2)",
+    period: "2024 - 2025",
+    organization: "NU-FAIRVIEW",
+    description:
+      "Led system architecture, database schema design, and API integration across mobile, backend, and microcontroller components for the senior capstone team.",
   },
   {
-    title: "Hardware & IoT",
-    techs: ["ESP32", "ARDUINO"],
+    id: "nu-pbl1",
+    role: "Student Web Developer - Client Systems (PBL1)",
+    period: "2023 - 2024",
+    organization: "NU-FAIRVIEW",
+    description:
+      "Owned full-stack delivery and relational data modeling for an academic client business system, coordinating requirements, reporting workflows, and local server deployment.",
+  },
+];
+
+const certifications: readonly CertificationItem[] = [
+  {
+    title: "Microsoft Certified: Azure Fundamentals (AZ-900)",
+    issuer: "Microsoft Azure",
+    provider: "microsoft",
+    href: "https://learn.microsoft.com/en-us/users/juvanpaulo-8654/credentials/a501b56f522784f7?ref=https%3A%2F%2Fwww.linkedin.com%2F",
+  },
+  {
+    title:
+      "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
+    issuer: "Oracle",
+    provider: "oracle",
+    href: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=4EC61C0CD479544341A52D2EAFEA145AB0BC97260EBF72AA88AFA338B9B6A049",
+  },
+  {
+    title: "Oracle Cloud Infrastructure 2025 Certified Foundations Associate",
+    issuer: "Oracle",
+    provider: "oracle",
+    href: "https://catalog-education.oracle.com/ords/certview/sharebadge?id=5CF17CD1239DE27ED3CBAB5F9ADF69EAFB4E9882570647A746A9CBFECA5A05AC",
   },
 ];
 
 export function AboutSection() {
-  const { theme } = useTheme();
-
   return (
     <section
       id="about"
-      className="scroll-mt-20 pb-12 sm:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto overflow-x-hidden pt-4 sm:pt-6"
+      aria-labelledby="about-heading"
+      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20"
     >
-      {/* Hero / Narrative Bio Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-32 items-end">
-        <motion.div
-          className="lg:col-span-8"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: easings.easeOutExpo }}
-        >
-          <motion.div
-            className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm tracking-widest mb-4 uppercase"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
+      {/* Narrative Bio */}
+      <RevealOnScroll>
+        <header className="mb-12 max-w-3xl">
+          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-tertiary">
             About Me // Biography
-          </motion.div>
-          <motion.h1
-            className="font-[family-name:var(--font-space-grotesk)] text-3xl sm:text-6xl md:text-8xl font-black tracking-tighter leading-none mb-8"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 0.6,
-              delay: 0.3,
-              ease: easings.easeOutExpo,
-            }}
+          </p>
+          <h2
+            id="about-heading"
+            className="font-heading text-3xl sm:text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none text-foreground"
           >
             BUILDING INFRASTRUCTURE <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-[var(--primary-container)]">
-              THAT WORKS.
-            </span>
-          </motion.h1>
-          <motion.div
-            className="space-y-6 text-[var(--secondary)] text-base sm:text-lg leading-relaxed max-w-2xl"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 0.6,
-              delay: 0.5,
-              ease: easings.easeOutExpo,
-            }}
-          >
+            <span className="text-primary">THAT WORKS.</span>
+          </h2>
+          <div className="mt-6 max-w-2xl space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
             <p>
-              I recently graduated Magna Cum Laude from National University –
+              I recently graduated Magna Cum Laude from National University -
               Fairview with a degree in BSIT-MI, based in Caloocan City,
-              Philippines. As a kid, I had a habit of taking apart some of our
-              household electronics to see how they work, though I didn&apos;t
-              exactly repaired any of it. Luckily, taking apart software and
-              cloud infrastructure is way easier to repair, which led me to
-              pursue backend development and DevOps.
+              Philippines. As a kid, I had a habit of taking apart household
+              electronics to see how they work, though I didn&apos;t exactly
+              repair any of it. Luckily, taking apart software and cloud
+              infrastructure is way easier to repair, which led me to pursue
+              backend development and DevOps.
             </p>
             <p>
               My main focus is building systems that are fast, reliable, and
-              secure. Right now, I’m looking for entry-level opportunities in
-              DevOps, Cloud Engineering, or Backend Development. If your team is
-              building scalable infrastructure, or just needs someone who loves
-              figuring out how complex systems fit together, I’d love to
-              connect!{" "}
+              secure. Right now, I&apos;m looking for entry-level opportunities
+              in DevOps, Cloud Engineering, or Backend Development. If your team
+              is building scalable infrastructure, or just needs someone who
+              loves figuring out how complex systems fit together, I&apos;d love
+              to connect!
             </p>
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          className="lg:col-span-4 hidden lg:block"
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.4, ease: easings.easeOutExpo }}
-        >
-          <div className="bg-[var(--surface-container-low)] p-1 rounded-lg">
-            <div className="aspect-square bg-[var(--surface-container)] rounded-sm relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-tr from-[var(--primary)]/10 to-transparent"></div>
-              <Image
-                src="/assets/image.jpg"
-                alt="Portrait of Juvan Emanuel Paulo"
-                fill
-                className="object-cover object-top"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)]/90 via-[var(--background)]/20 to-transparent z-10"></div>
-              <div className="absolute bottom-6 left-6 right-6 z-20">
-                <div className="flex gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full bg-[var(--tertiary)]/30"></div>
-                  <div className="w-2 h-2 rounded-full bg-[var(--tertiary)]/30"></div>
-                  <div className="w-2 h-2 rounded-full bg-[var(--tertiary)]/30"></div>
-                </div>
-                <div className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--tertiary)] leading-tight font-bold">
-                  Status: Active
-                  <br />
-                  Location: Remote
-                  <br />
-                  UPTIME: 99.999%
-                </div>
-              </div>
-            </div>
           </div>
-        </motion.div>
-      </section>
+        </header>
+      </RevealOnScroll>
 
-      {/* Bento Grid Section: Skills & Experience */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        {/* Experience Timeline (Large Bento) */}
-        <motion.section
-          className="md:col-span-8 bg-[var(--surface-container-low)] rounded-lg p-8 relative overflow-hidden"
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: easings.easeOutExpo }}
-        >
-          <div className="flex justify-between items-end mb-12">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] text-3xl font-bold tracking-tight">
-              WORK & PROJECTS
-            </h2>
-          </div>
-
-          <div className="space-y-12 relative">
-            {/* Timeline line */}
-            <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--outline-variant)]/20"></div>
-
-            {/* Entry 0: Upcoming Role */}
-            <motion.div
-              className="relative pl-10"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.5, delay: 0.05 }}
-            >
-              <motion.div
-                className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[var(--tertiary)] border-4 border-[var(--background)] animate-pulse"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: 0.15 }}
-              />
-              <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-2 mb-2">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-xl font-bold text-[var(--foreground)]">
-                    Upcoming Role
+      {/* Experience, Skills, Certifications & Philosophy Bento Grid */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+        {/* Experience & Background Card */}
+        <RevealOnScroll className="lg:col-span-7">
+          <HoverLiftCard className="h-full">
+            <Card className="h-full min-w-0 rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+              <CardHeader>
+                <CardTitle>
+                  <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
+                    Experience &amp; Background
                   </h3>
-                  {/*<span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-sm bg-[var(--tertiary)]/10 text-[var(--tertiary)] border border-[var(--tertiary)]/30">
-                    Upcoming
-                  </span>*/}
-                </div>
-                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
-                  STARTING 2027
-                </span>
-              </div>
-              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
-                I AM EMPLOYED NEXT YEAR
-              </div>
-              <p className="text-[var(--secondary)]/80 italic text-sm leading-relaxed max-w-xl">
-                Details soon!
-              </p>
-            </motion.div>
-
-            {/* Entry 1: Backend Developer (Apprenticeship) */}
-            <motion.div
-              className="relative pl-10"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              <motion.div
-                className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[var(--primary)] border-4 border-[var(--background)]"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: 0.2 }}
-              />
-              <div className="flex flex-col md:flex-row md:justify-between mb-2">
-                <h3 className="text-xl font-bold text-[var(--foreground)]">
-                  Backend Developer (Apprenticeship)
-                </h3>
-                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
-                  JUN 2026 — AUG 2026
-                </span>
-              </div>
-              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
-                GENWATT ENERGY SOLUTIONS
-              </div>
-              <p className="text-[var(--secondary)] text-sm leading-relaxed max-w-xl">
-                Migrating OCPP API services and compute instances from Azure to
-                GCP. Hardening GCP Compute instances with strict firewall rules
-                and reverse proxies, while automating staging and production
-                deployments via GitHub Actions CI/CD pipelines.
-              </p>
-            </motion.div>
-
-            {/* Entry 2: Backend Developer Intern */}
-            <motion.div
-              className="relative pl-10"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-            >
-              <motion.div
-                className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[var(--surface-container-highest)] border-4 border-[var(--background)]"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: 0.25 }}
-              />
-              <div className="flex flex-col md:flex-row md:justify-between mb-2">
-                <h3 className="text-xl font-bold text-[var(--foreground)]">
-                  Backend Developer Intern
-                </h3>
-                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
-                  JAN 2026 — MAY 2026
-                </span>
-              </div>
-              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
-                GENWATT ENERGY SOLUTIONS
-              </div>
-              <p className="text-[var(--secondary)] text-sm leading-relaxed max-w-xl">
-                Developed backend architecture for the EV charger booking
-                application. Integrated PayMongo payment gateway APIs for secure
-                transaction processing and configured physical chargers using
-                SteVe OCPP server endpoints.
-              </p>
-            </motion.div>
-
-            {/* Entry 3 */}
-            <motion.div
-              className="relative pl-10"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <motion.div
-                className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[var(--surface-container-highest)] border-4 border-[var(--background)]"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: 0.3 }}
-              />
-              <div className="flex flex-col md:flex-row md:justify-between mb-2">
-                <h3 className="text-xl font-bold text-[var(--foreground)]">
-                  Lead Developer - Project-Based Learning (PBL2)
-                </h3>
-                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
-                  2024 — 2025
-                </span>
-              </div>
-              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
-                KIDSYNC / NU-FAIRVIEW
-              </div>
-              <p className="text-[var(--secondary)] text-sm leading-relaxed max-w-xl">
-                Engineered an RFID-based verification system using ESP32 and
-                Flutter. Designed the database schema in Supabase and
-                implemented real-time SMS notifications via REST APIs.
-              </p>
-            </motion.div>
-
-            {/* Entry 4 */}
-            <motion.div
-              className="relative pl-10"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-            >
-              <motion.div
-                className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[var(--surface-container-highest)] border-4 border-[var(--background)]"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: 0.4 }}
-              />
-              <div className="flex flex-col md:flex-row md:justify-between mb-2">
-                <h3 className="text-xl font-bold text-[var(--foreground)]">
-                  Web Developer - Project-Based Learning (PBL1)
-                </h3>
-                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[var(--tertiary)] text-sm">
-                  2023 — 2024
-                </span>
-              </div>
-              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--secondary)]/60 mb-4 tracking-wider">
-                COFFEETORY / NU-FAIRVIEW
-              </div>
-              <p className="text-[var(--secondary)] text-sm leading-relaxed max-w-xl">
-                Developed a full-stack inventory and POS system using
-                PHP/MariaDB. Focused on optimizing product tracking and sales
-                reporting logic for local server environments.
-              </p>
-            </motion.div>
-          </div>
-        </motion.section>
-
-        {/* Technical Skills Cloud */}
-        <motion.section
-          className="md:col-span-4 space-y-6"
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: easings.easeOutExpo }}
-        >
-          <div className="bg-[var(--surface-container)] p-6 rounded-lg">
-            <div className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--outline)] mb-6 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-[var(--tertiary)] rounded-full"></span>
-              Technical Skills
-            </div>
-            <div className="space-y-8">
-              {techCategories.map((category) => (
-                <div key={category.title}>
-                  <div className="text-xs font-bold uppercase tracking-widest text-[var(--secondary)]/50 mb-4">
-                    {category.title}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {category.techs.map((tech) => {
-                      const style = getTechBadgeStyle(tech, theme);
-                      return (
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-2 bottom-2 left-[6px] w-px bg-border"
+                  />
+                  <ol className="space-y-10">
+                    {experienceEntries.map((entry) => (
+                      <li key={entry.id} className="relative pl-8">
                         <span
-                          key={tech}
-                          className={`inline-flex items-center gap-1.5 font-[family-name:var(--font-jetbrains-mono)] text-[10px] px-2 py-1 rounded-sm border ${style.bg} ${style.text} ${style.border}`}
-                        >
-                          {style.slug && (
-                            <span
-                              className="w-3 h-3 flex-shrink-0"
-                              style={{
-                                backgroundColor: "currentColor",
-                                WebkitMaskImage: `url(${style.slug.startsWith("http") ? style.slug : `https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/${style.slug}.svg`})`,
-                                maskImage: `url(${style.slug.startsWith("http") ? style.slug : `https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/${style.slug}.svg`})`,
-                                WebkitMaskRepeat: "no-repeat",
-                                maskRepeat: "no-repeat",
-                                WebkitMaskPosition: "center",
-                                maskPosition: "center",
-                                WebkitMaskSize: "contain",
-                                maskSize: "contain",
-                              }}
-                            />
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute top-1.5 left-0 size-3.5 rounded-full border-2 border-card",
+                            entry.isUpcoming
+                              ? "bg-tertiary"
+                              : entry.isPrimaryMilestone
+                                ? "bg-primary"
+                                : "bg-muted-foreground/50",
                           )}
-                          {tech}
-                        </span>
-                      );
-                    })}
-                  </div>
+                        />
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                          <h4 className="font-heading text-xl font-bold text-foreground">
+                            {entry.role}
+                          </h4>
+                          <span className="shrink-0 font-mono text-xs sm:text-sm tabular-nums text-tertiary">
+                            {entry.period}
+                          </span>
+                        </div>
+                        <div className="mt-1 font-mono text-xs tracking-wider text-muted-foreground">
+                          {entry.organization}
+                        </div>
+                        <p
+                          className={cn(
+                            "mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground",
+                            entry.isUpcoming && "italic",
+                          )}
+                        >
+                          {entry.description}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-              ))}
-            </div>
-          </div>
+              </CardContent>
+            </Card>
+          </HoverLiftCard>
+        </RevealOnScroll>
 
-          {/* Certifications */}
-          <div className="bg-[var(--surface-container-high)] p-6 rounded-lg border border-[var(--outline-variant)]/10">
-            <h4 className="font-[family-name:var(--font-space-grotesk)] text-sm font-bold mb-6">
-              Certifications
-            </h4>
-            <div className="space-y-4">
-              <a
-                href="https://learn.microsoft.com/en-us/users/juvanpaulo-8654/credentials/a501b56f522784f7?ref=https%3A%2F%2Fwww.linkedin.com%2F"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-4 group cursor-pointer"
-              >
-                <div className="w-10 h-10 flex-shrink-0 bg-[var(--surface-container-highest)] rounded-sm flex items-center justify-center text-[var(--primary)] transition-colors group-hover:bg-[var(--primary)] group-hover:text-[var(--on-primary)]">
-                  <span
-                    className="w-5 h-5 flex-shrink-0"
-                    style={{
-                      backgroundColor: "currentColor",
-                      WebkitMaskImage: `url(https://raw.githubusercontent.com/gilbarbara/logos/master/logos/microsoft-azure.svg)`,
-                      maskImage: `url(https://raw.githubusercontent.com/gilbarbara/logos/master/logos/microsoft-azure.svg)`,
-                      WebkitMaskRepeat: "no-repeat",
-                      maskRepeat: "no-repeat",
-                      WebkitMaskPosition: "center",
-                      maskPosition: "center",
-                      WebkitMaskSize: "contain",
-                      maskSize: "contain",
-                    }}
-                  />
-                </div>
-                <div className="flex-grow">
-                  <div className="text-sm font-semibold group-hover:text-[var(--primary)] transition-colors">
-                    Microsoft Certified: Azure Fundamentals (AZ-900)
-                  </div>
-                  <div className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--tertiary)]">
-                    Microsoft Azure
-                  </div>
-                </div>
-                <span className="material-symbols-outlined text-[16px] text-[var(--secondary)]/40 group-hover:text-[var(--primary)] transition-colors mt-1">
-                  north_east
-                </span>
-              </a>
+        {/* Right Column: Technical Skills, Certifications & Philosophy */}
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
+          {/* Technical Skills Card */}
+          <RevealOnScroll delay={0.06}>
+            <HoverLiftCard>
+              <Card className="rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+                <CardHeader>
+                  <CardTitle>
+                    <h3 className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-foreground">
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 rounded-full bg-tertiary"
+                      />
+                      Technical Skills
+                    </h3>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Tabs defaultValue={skillCategories[0]?.id ?? "cloud-devops"}>
+                    <TabsList className="grid h-auto w-full grid-cols-1 gap-1 rounded-md bg-muted p-1 sm:grid-cols-2 group-data-horizontal/tabs:h-auto">
+                      {skillCategories.map((category) => (
+                        <TabsTrigger
+                          key={category.id}
+                          value={category.id}
+                          className="h-auto min-h-11 w-full rounded-sm px-2.5 py-2 text-center font-mono text-xs leading-snug whitespace-normal text-muted-foreground data-active:text-foreground"
+                        >
+                          {category.label}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
 
-              <a
-                href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=4EC61C0CD479544341A52D2EAFEA145AB0BC97260EBF72AA88AFA338B9B6A049"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-4 group cursor-pointer"
-              >
-                <div className="w-10 h-10 flex-shrink-0 bg-[var(--surface-container-highest)] rounded-sm flex items-center justify-center text-[var(--primary)] transition-colors group-hover:bg-[var(--primary)] group-hover:text-[var(--on-primary)]">
-                  <span
-                    className="w-5 h-5 flex-shrink-0"
-                    style={{
-                      backgroundColor: "currentColor",
-                      WebkitMaskImage: `url(https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/oracle.svg)`,
-                      maskImage: `url(https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/oracle.svg)`,
-                      WebkitMaskRepeat: "no-repeat",
-                      maskRepeat: "no-repeat",
-                      WebkitMaskPosition: "center",
-                      maskPosition: "center",
-                      WebkitMaskSize: "contain",
-                      maskSize: "contain",
-                    }}
-                  />
-                </div>
-                <div className="flex-grow">
-                  <div className="text-sm font-semibold group-hover:text-[var(--primary)] transition-colors">
-                    Oracle Cloud Infrastructure 2025 Certified AI Foundations
-                    Associate
-                  </div>
-                  <div className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--tertiary)]">
-                    Oracle
-                  </div>
-                </div>
-                <span className="material-symbols-outlined text-[16px] text-[var(--secondary)]/40 group-hover:text-[var(--primary)] transition-colors mt-1">
-                  north_east
-                </span>
-              </a>
+                    {skillCategories.map((category) => (
+                      <TabsContent
+                        key={category.id}
+                        value={category.id}
+                        className="pt-4 lg:min-h-[120px]"
+                      >
+                        <div className="flex flex-wrap gap-2">
+                          {category.skills.map((skill) => (
+                            <TechBadge
+                              key={skill}
+                              tech={skill}
+                              variant="secondary"
+                            />
+                          ))}
+                        </div>
+                      </TabsContent>
+                    ))}
+                  </Tabs>
+                </CardContent>
+              </Card>
+            </HoverLiftCard>
+          </RevealOnScroll>
 
-              <a
-                href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=5CF17CD1239DE27ED3CBAB5F9ADF69EAFB4E9882570647A746A9CBFECA5A05AC"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-4 group cursor-pointer"
-              >
-                <div className="w-10 h-10 flex-shrink-0 bg-[var(--surface-container-highest)] rounded-sm flex items-center justify-center text-[var(--primary)] transition-colors group-hover:bg-[var(--primary)] group-hover:text-[var(--on-primary)]">
-                  <span
-                    className="w-5 h-5 flex-shrink-0"
-                    style={{
-                      backgroundColor: "currentColor",
-                      WebkitMaskImage: `url(https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/oracle.svg)`,
-                      maskImage: `url(https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/oracle.svg)`,
-                      WebkitMaskRepeat: "no-repeat",
-                      maskRepeat: "no-repeat",
-                      WebkitMaskPosition: "center",
-                      maskPosition: "center",
-                      WebkitMaskSize: "contain",
-                      maskSize: "contain",
-                    }}
-                  />
-                </div>
-                <div className="flex-grow">
-                  <div className="text-sm font-semibold group-hover:text-[var(--primary)] transition-colors">
-                    Oracle Cloud Infrastructure 2025 Certified Foundations
-                    Associate
+          {/* Certifications Card */}
+          <RevealOnScroll delay={0.12}>
+            <HoverLiftCard>
+              <Card className="rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+                <CardHeader>
+                  <CardTitle>
+                    <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
+                      Certifications
+                    </h3>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3">
+                    {certifications.map((cert) => (
+                      <li key={cert.href}>
+                        <a
+                          href={cert.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex min-h-11 items-start gap-3 rounded-md py-1.5 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-secondary/70 transition-colors group-hover:bg-secondary">
+                            <CertificationProviderLogo
+                              provider={cert.provider}
+                            />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                              {cert.title}
+                            </span>
+                            <span className="mt-1 block font-mono text-xs text-tertiary">
+                              {cert.issuer}
+                            </span>
+                          </span>
+                          <ArrowUpRightIcon
+                            className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </HoverLiftCard>
+          </RevealOnScroll>
+
+          {/* Closing Quote Card */}
+          <RevealOnScroll delay={0.18} className="flex-1">
+            <HoverLiftCard className="h-full">
+              <Card className="relative flex h-full min-h-[180px] min-w-0 flex-col justify-center overflow-hidden rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+                <CardContent className="relative z-10">
+                  <div className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-tertiary">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-tertiary"
+                    />
+                    Philosophy
                   </div>
-                  <div className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--tertiary)]">
-                    Oracle
-                  </div>
-                </div>
-                <span className="material-symbols-outlined text-[16px] text-[var(--secondary)]/40 group-hover:text-[var(--primary)] transition-colors mt-1">
-                  north_east
-                </span>
-              </a>
-            </div>
-          </div>
-        </motion.section>
+                  <h3 className="mt-3 font-heading text-2xl sm:text-3xl font-black italic tracking-tight text-foreground">
+                    &ldquo;Que sera, sera.&rdquo;
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                    Whatever will be, will be. Embrace adaptability, focus on
+                    what you can control, and leave the rest to unfold.
+                  </p>
+                </CardContent>
+              </Card>
+            </HoverLiftCard>
+          </RevealOnScroll>
+        </div>
       </div>
 
-      {/* Education & Extras */}
-      <motion.section
-        className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6"
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.6, ease: easings.easeOutExpo }}
-      >
-        <div className="bg-[var(--surface-container-lowest)] p-6 sm:p-8 rounded-lg grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Degree & University */}
-          <div className="md:col-span-7 flex gap-4 sm:gap-6 items-start">
-            <div className="text-[var(--on-primary-container)] mt-1">
-              <span className="material-symbols-outlined text-4xl">school</span>
-            </div>
-            <div>
-              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--outline-variant)] mb-2">
-                Education
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold mb-2 text-[var(--foreground)] leading-tight">
-                B.S. in Information Technology
-              </h3>
-              <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--tertiary)] mb-1">
-                MOBILE & INTERNET TECHNOLOGIES
-              </p>
-              <p className="text-[var(--secondary)] text-sm">
-                National University - Fairview
-              </p>
-              <p className="text-[var(--secondary)]/40 text-xs mt-1 font-[family-name:var(--font-jetbrains-mono)]">
-                GRADUATED: AUG 2026
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: Achievements & Scholarships */}
-          <div className="md:col-span-5 space-y-4 md:border-l md:border-[var(--outline-variant)]/20 md:pl-8 w-full flex flex-col justify-center">
-            <div className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[var(--outline-variant)] tracking-wider uppercase mb-1">
-              Honors & Scholar
-            </div>
-
-            <div className="flex items-center gap-3 group/accolade">
-              <span
-                className="material-symbols-outlined text-[20px] text-[var(--accent-gold)]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                emoji_events
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-[var(--foreground)]">
-                  Magna Cum Laude
-                </div>
-                <div className="text-[10px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--secondary)]/50 uppercase tracking-wider">
-                  Academic Distinction
+      {/* Full-Width Education & Honors Anchor */}
+      <RevealOnScroll delay={0.08} className="mt-6">
+        <HoverLiftCard>
+          <Card className="min-w-0 rounded-lg border border-border/25 bg-muted/50 py-0 shadow-inner ring-0 dark:bg-[#080e1d]">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_auto_minmax(0,1.5fr)]">
+              {/* Degree & University */}
+              <div className="flex items-start gap-4 p-6 sm:p-8">
+                <GraduationCapIcon
+                  className="mt-0.5 size-8 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    Education
+                  </div>
+                  <h3 className="mt-2 font-heading text-xl sm:text-2xl font-bold leading-tight text-foreground">
+                    B.S. in Information Technology
+                  </h3>
+                  <p className="mt-1.5 font-mono text-xs text-tertiary">
+                    Mobile &amp; Internet Technologies
+                  </p>
+                  <p className="mt-2 text-sm text-foreground">
+                    National University - Fairview
+                  </p>
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
+                    GRADUATED: AUG 2026
+                  </p>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-3 group/accolade">
-              <span
-                className="material-symbols-outlined text-[20px] text-[var(--primary)]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                workspace_premium
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-[var(--foreground)]">
-                  SM Foundation Scholar
+              <Separator className="bg-border/30 lg:hidden" />
+              <Separator
+                orientation="vertical"
+                className="hidden bg-border/30 lg:block"
+              />
+
+              {/* Honors & Scholar */}
+              <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+                <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Honors &amp; Scholar
                 </div>
-                <div className="text-[10px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--secondary)]/50 uppercase tracking-wider">
-                  Full Academic Scholarship
-                </div>
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+                  <li className="flex items-start gap-3">
+                    <TrophyIcon
+                      weight="fill"
+                      className="mt-0.5 size-5 shrink-0 text-[var(--accent-gold)]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-foreground">
+                        Magna Cum Laude
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                        Academic Distinction
+                      </div>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <CertificateIcon
+                      weight="fill"
+                      className="mt-0.5 size-5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-foreground">
+                        SM Foundation Scholar
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                        Full Academic Scholarship
+                      </div>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <MedalIcon
+                      weight="fill"
+                      className="mt-0.5 size-5 shrink-0 text-tertiary"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-foreground">
+                        Consistent Dean&apos;s Lister
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs uppercase tracking-wider tabular-nums text-muted-foreground">
+                        2022 - 2026 Honor Roll
+                      </div>
+                    </div>
+                  </li>
+                </ul>
               </div>
             </div>
-
-            <div className="flex items-center gap-3 group/accolade">
-              <span
-                className="material-symbols-outlined text-[20px] text-[var(--tertiary)]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                military_tech
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-[var(--foreground)]">
-                  Consistent Dean&apos;s Lister
-                </div>
-                <div className="text-[10px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--secondary)]/50 uppercase tracking-wider">
-                  2022 — 2026 Honor Roll
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-[var(--surface-container-lowest)] p-6 sm:p-8 rounded-lg border border-[var(--outline-variant)]/10 relative overflow-hidden flex flex-col justify-center min-h-[160px]">
-          {/* Faint Background Quote Decoration */}
-          <div className="absolute right-4 -bottom-6 opacity-[0.03] pointer-events-none select-none">
-            <span
-              className="material-symbols-outlined text-[150px]"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              format_quote
-            </span>
-          </div>
-
-          <div className="relative z-10">
-            <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[var(--tertiary)] mb-3 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-[var(--tertiary)] rounded-full"></span>
-              Philosophy
-            </div>
-            <h3 className="font-[family-name:var(--font-space-grotesk)] text-2xl sm:text-3xl font-black italic text-[var(--primary)] mb-2 tracking-tight">
-              &ldquo;Que sera, sera.&rdquo;
-            </h3>
-            <p className="text-[var(--secondary)] text-xs sm:text-sm leading-relaxed max-w-md">
-              Whatever will be, will be. Embrace adaptability, focus on what you
-              can control, and leave the rest to unfold.
-            </p>
-          </div>
-        </div>
-      </motion.section>
+          </Card>
+        </HoverLiftCard>
+      </RevealOnScroll>
     </section>
   );
 }

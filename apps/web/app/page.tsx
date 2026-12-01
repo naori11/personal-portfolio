@@ -2,10 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Capabilities } from "./components/home/Capabilities";
-import { ClosingCta } from "./components/home/ClosingCta";
 import { HeroIntro } from "./components/home/HeroIntro";
 import { ResumeModal } from "./components/home/ResumeModal";
-import { SelectedWork } from "./components/home/SelectedWork";
 import { ProjectsSection } from "./components/sections/ProjectsSection";
 import { AboutSection } from "./components/sections/AboutSection";
 import { ContactSection } from "./components/sections/ContactSection";
@@ -20,15 +18,13 @@ export default function HomePage() {
   };
 
   return (
-    <main className="overflow-x-hidden">
-      <section id="home">
+    <div className="overflow-x-hidden">
+      <section id="home" className="scroll-mt-20">
         <HeroIntro onOpenResume={openResume} />
-        <SelectedWork />
-        <Capabilities />
-        <ClosingCta onOpenResume={openResume} />
       </section>
 
       <ProjectsSection />
+      <Capabilities />
       <AboutSection />
       <ContactSection />
 
@@ -37,6 +33,6 @@ export default function HomePage() {
         onClose={() => setIsResumeOpen(false)}
         returnFocusRef={resumeTriggerRef}
       />
-    </main>
+    </div>
   );
 }

@@ -1,16 +1,7 @@
 "use client";
 
-import { MotionConfig, AnimatePresence } from "framer-motion";
-import { usePathname } from "next/navigation";
+import { MotionConfig } from "framer-motion";
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-
-  return (
-    <MotionConfig reducedMotion="user">
-      <AnimatePresence mode="wait">
-        <div key={pathname}>{children}</div>
-      </AnimatePresence>
-    </MotionConfig>
-  );
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
