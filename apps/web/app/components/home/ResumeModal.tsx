@@ -79,7 +79,7 @@ export function ResumeModal({
       <DialogContent
         showCloseButton={false}
         finalFocus={returnFocusRef}
-        className="flex max-h-[calc(100dvh-2rem)] w-full flex-col rounded-none border border-border bg-popover p-4 ring-0 sm:max-w-5xl sm:p-6 md:h-[90vh]"
+        className="flex max-h-[calc(100dvh-2rem)] w-full flex-col rounded-lg border border-border bg-popover p-4 ring-0 sm:max-w-5xl sm:p-6 md:h-[90vh]"
       >
         <DialogHeader className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-x-2">
           <div className="min-w-0 space-y-1 sm:mr-4">
@@ -137,12 +137,12 @@ export function ResumeModal({
             role="region"
             aria-label="Resume preview"
             tabIndex={0}
-            className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]]:overscroll-contain rounded-none border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]]:overscroll-contain rounded-md border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <PDFViewer fileUrl="/assets/resume.pdf" />
           </ScrollArea>
         ) : (
-          <Card className="rounded-none border border-border bg-card py-5 ring-0 sm:py-6">
+          <Card className="rounded-lg border border-border bg-card py-5 ring-0 sm:py-6">
             <CardContent className="flex items-start gap-4 px-5 sm:px-6">
               <FilePdfIcon
                 aria-hidden="true"

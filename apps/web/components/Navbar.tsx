@@ -101,7 +101,7 @@ export function Navbar() {
                     aria-current={active ? "page" : undefined}
                     onClick={(e) => handleNavClick(e, item.id)}
                     className={cn(
-                      "relative inline-flex min-h-11 items-center px-2 text-sm font-heading font-bold transition-colors rounded-none bg-transparent hover:bg-transparent focus:bg-transparent data-active:bg-transparent data-active:hover:bg-transparent data-active:focus:bg-transparent",
+                      "relative inline-flex min-h-11 items-center px-2 text-sm font-heading font-bold transition-colors rounded-md bg-transparent hover:bg-transparent focus:bg-transparent data-active:bg-transparent data-active:hover:bg-transparent data-active:focus:bg-transparent",
                       active
                         ? "text-primary"
                         : "text-muted-foreground hover:text-primary",
