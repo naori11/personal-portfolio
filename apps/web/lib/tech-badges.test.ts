@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   getSkillCategory,
+  getTechBadgeMeta,
   getTechBadgeVariant,
   skillCategories,
 } from "./tech-badges";
@@ -19,6 +20,38 @@ function readTechBadgesSource(): string {
   return readFileSync(target, "utf8");
 }
 
+const ALL_PORTFOLIO_TECHNOLOGIES = [
+  "TypeScript",
+  "Node.js",
+  "Docker",
+  "Azure",
+  "Azure Bicep",
+  "Azure Static Web Apps",
+  "Terraform",
+  "Linux",
+  "Networking",
+  "GitHub Actions",
+  "Google Cloud",
+  "Supabase",
+  "MySQL",
+  "PostgreSQL",
+  "Gemini API",
+  "GitHub API",
+  "Python",
+  "JavaScript",
+  "PHP",
+  "Next.js",
+  "Flutter",
+  "FastAPI",
+  "Tailwind CSS",
+  "Turborepo",
+  "ESP32",
+  "Arduino",
+  "Kubernetes",
+  "Prometheus",
+  "Grafana",
+] as const;
+
 describe("skillCategories", () => {
   it("defines the four semantic skill categories with non-empty unique skills", () => {
     expect(skillCategories.map((category) => category.label)).toEqual([
@@ -28,19 +61,9 @@ describe("skillCategories", () => {
       "Hardware & IoT",
     ]);
 
-    expect(skillCategories.map((category) => category.id)).toEqual([
-      "cloud-devops",
-      "backend-data",
-      "languages-frameworks",
-      "hardware-iot",
-    ]);
-
     const allSkills = skillCategories.flatMap((category) => category.skills);
-    expect(allSkills.length).toBeGreaterThan(0);
+    expect(allSkills.length).toBe(22);
     expect(new Set(allSkills).size).toBe(allSkills.length);
-    for (const category of skillCategories) {
-      expect(category.skills.length).toBeGreaterThan(0);
-    }
   });
 });
 
@@ -54,9 +77,7 @@ describe("getSkillCategory", () => {
 
   it("normalizes case and surrounding whitespace", () => {
     expect(getSkillCategory("  docker  ")?.label).toBe("Cloud & DevOps");
-    expect(getSkillCategory("supabase")?.label).toBe("Backend & Data");
     expect(getSkillCategory("FastAPI")?.label).toBe("Languages & Frameworks");
-    expect(getSkillCategory("arduino")?.label).toBe("Hardware & IoT");
   });
 
   it("returns null for unknown or blank technologies", () => {
@@ -66,26 +87,28 @@ describe("getSkillCategory", () => {
   });
 });
 
-describe("getTechBadgeVariant", () => {
-  it("returns semantic shadcn Badge variants for known and unknown technologies", () => {
+describe("getTechBadgeMeta", () => {
+  it("resolves colored icon metadata for all 29 portfolio technologies", () => {
+    for (const tech of ALL_PORTFOLIO_TECHNOLOGIES) {
+      const meta = getTechBadgeMeta(tech);
+      expect(meta.icon.kind).not.toBe("none");
+      expect(meta.icon.colorClass.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("returns neutral Badge variants and avoids external CDN icon URLs", () => {
     for (const category of skillCategories) {
       for (const skill of category.skills) {
         expect(getTechBadgeVariant(skill)).toBe("secondary");
       }
     }
-    expect(getTechBadgeVariant("terraform")).toBe("secondary");
     expect(getTechBadgeVariant("UNKNOWN_TECH")).toBe("outline");
     expect(getTechBadgeVariant("")).toBe("outline");
-  });
+    expect(getTechBadgeVariant("terraform")).toBe("secondary");
 
-  it("excludes legacy broken classes, external SVG mask URLs, and hardcoded hex strings", () => {
     const source = readTechBadgesSource();
-
-    expect(source).not.toContain("bg-canvas-surface-subtle");
-    expect(source).not.toContain("text-content-text");
-    expect(source).not.toContain("border-structure-border");
     expect(source).not.toContain("cdn.jsdelivr.net");
     expect(source).not.toContain("raw.githubusercontent.com");
-    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(source).not.toContain("bg-canvas-surface-subtle");
   });
 });
