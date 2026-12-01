@@ -24,7 +24,7 @@ export function Footer() {
   return (
     <footer className="bg-background w-full">
       <Separator className="bg-border" />
-      <div className="flex flex-col md:flex-row justify-between items-center px-4 sm:px-8 py-12 pt-16 max-w-7xl mx-auto gap-6">
+      <div className="flex flex-col md:flex-row justify-between items-center px-4 sm:px-8 py-3 md:py-2 max-w-7xl mx-auto gap-1.5 md:gap-6">
         {/* Left: Branding */}
         <div className="text-xs sm:text-sm font-bold text-foreground font-heading text-center md:text-left">
           <span className="text-primary">JUVAN.TECH</span>{" "}

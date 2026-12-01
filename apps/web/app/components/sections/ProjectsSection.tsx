@@ -464,7 +464,7 @@ export function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24"
+      className="scroll-mt-20 mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-8 sm:pt-20 sm:pb-24"
     >
       <RevealOnScroll>
         <header className="mb-12 max-w-3xl">

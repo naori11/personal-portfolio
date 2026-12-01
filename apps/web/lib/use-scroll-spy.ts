@@ -6,26 +6,70 @@ export function useScrollSpy(sectionIds: string[]) {
   const [activeSection, setActiveSection] = useState(sectionIds[0] ?? "");
   const ratioMap = useRef<Map<string, number>>(new Map());
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sectionIdsRef = useRef(sectionIds);
+  sectionIdsRef.current = sectionIds;
 
   const scrollToSection = useCallback((id: string) => {
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    )?.matches;
+    const behavior: ScrollBehavior = prefersReducedMotion ? "auto" : "smooth";
+
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!el) {
+      window.scrollTo({ top: 0, behavior });
+      return;
     }
+
+    const ids = sectionIdsRef.current;
+    const lastId = ids[ids.length - 1];
+    const footer = document.querySelector("footer");
+    if (id === lastId && footer) {
+      const elTop = el.getBoundingClientRect().top + window.scrollY;
+      const footerBottom =
+        footer.getBoundingClientRect().bottom + window.scrollY;
+      const scrollMarginTop =
+        parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      const headerHeight =
+        document.querySelector("header")?.getBoundingClientRect().height ?? 64;
+      const headingEl = el.querySelector("h2, h1") ?? el;
+      const headingTop = headingEl.getBoundingClientRect().top + window.scrollY;
+
+      const startTop = Math.max(0, elTop - scrollMarginTop);
+      const footerVisibleTop = Math.max(0, footerBottom - window.innerHeight);
+
+      // Show the footer immediately when navigating to the final section as
+      // long as doing so keeps the section heading below the fixed header.
+      if (
+        footerBottom > elTop &&
+        footerVisibleTop <= headingTop - headerHeight
+      ) {
+        window.scrollTo({
+          top: Math.max(startTop, footerVisibleTop),
+          behavior,
+        });
+        return;
+      }
+    }
+
+    el.scrollIntoView({ behavior, block: "start" });
   }, []);
 
   useEffect(() => {
-    // On initial load, scroll to hash if present
-    const hash = window.location.hash.slice(1);
-    if (hash && sectionIds.includes(hash)) {
-      // Use requestAnimationFrame to let the DOM settle first
-      requestAnimationFrame(() => {
-        scrollToSection(hash);
-      });
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const syncToHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash && sectionIdsRef.current.includes(hash)) {
+        // Use requestAnimationFrame to let the DOM settle first
+        requestAnimationFrame(() => {
+          scrollToSection(hash);
+        });
+      }
+    };
+
+    syncToHash();
+    window.addEventListener("hashchange", syncToHash);
+    return () => window.removeEventListener("hashchange", syncToHash);
+  }, [scrollToSection]);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;

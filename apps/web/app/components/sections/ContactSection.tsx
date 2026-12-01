@@ -92,13 +92,13 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20"
+      className="scroll-mt-20 mx-auto max-w-7xl min-h-[calc(100dvh-8.8125rem)] px-4 pt-12 pb-16 sm:px-8 sm:pt-20 sm:pb-20"
     >
       <RevealOnScroll>
-        <header className="mb-12 max-w-2xl">
+        <header className="mb-8 max-w-2xl">
           <Badge
             variant="outline"
-            className="mb-4 h-auto rounded-full border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wider text-tertiary"
+            className="mb-3 h-auto rounded-full border-border bg-card px-3 py-1 font-mono text-xs uppercase tracking-wider text-tertiary"
           >
             <span
               aria-hidden="true"
@@ -112,7 +112,7 @@ export function ContactSection() {
           >
             Get in <span className="text-primary">Touch</span>
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-muted-foreground">
+          <p className="mt-3 text-base sm:text-lg text-muted-foreground">
             Want to discuss a project, ask about my work, or just talk tech?
             Send me a message.
           </p>
@@ -122,10 +122,10 @@ export function ContactSection() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* Contact Form Card */}
         <RevealOnScroll className="lg:col-span-7">
-          <Card className="min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+          <Card className="min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)]">
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <FieldGroup>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <FieldGroup className="gap-4">
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <Field>
                       <FieldLabel
@@ -195,11 +195,11 @@ export function ContactSection() {
                     <Textarea
                       id="contact-message"
                       name="message"
-                      rows={4}
+                      rows={3}
                       placeholder="Share project scope or role details…"
                       required
                       disabled={pending}
-                      className="min-h-28 rounded-md border-input text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring"
+                      className="min-h-24 rounded-md border-input text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring"
                     />
                   </Field>
                 </FieldGroup>
@@ -259,7 +259,7 @@ export function ContactSection() {
 
         {/* Direct Contact Details Card */}
         <RevealOnScroll delay={0.08} className="lg:col-span-5">
-          <Card className="min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+          <Card className="min-w-0 rounded-lg border border-border bg-card ring-0 shadow-none [--card-spacing:--spacing(6)]">
             <CardContent className="space-y-6">
               <div className="space-y-5">
                 <div className="flex items-start gap-4">
