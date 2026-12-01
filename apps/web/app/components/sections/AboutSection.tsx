@@ -184,8 +184,8 @@ export function AboutSection() {
         </header>
       </RevealOnScroll>
 
-      {/* Experience, Skills & Certifications Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Experience, Skills, Certifications & Philosophy Bento Grid */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
         {/* Experience & Background Card */}
         <RevealOnScroll className="lg:col-span-7">
           <HoverLiftCard className="h-full">
@@ -245,8 +245,8 @@ export function AboutSection() {
           </HoverLiftCard>
         </RevealOnScroll>
 
-        {/* Right Column: Technical Skills & Certifications */}
-        <div className="min-w-0 space-y-6 lg:col-span-5">
+        {/* Right Column: Technical Skills, Certifications & Philosophy */}
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
           {/* Technical Skills Card */}
           <RevealOnScroll delay={0.06}>
             <HoverLiftCard>
@@ -264,12 +264,12 @@ export function AboutSection() {
                 </CardHeader>
                 <CardContent>
                   <Tabs defaultValue={skillCategories[0]?.id ?? "cloud-devops"}>
-                    <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-md bg-muted p-1 group-data-horizontal/tabs:h-auto">
+                    <TabsList className="grid h-auto w-full grid-cols-1 gap-1 rounded-md bg-muted p-1 sm:grid-cols-2 group-data-horizontal/tabs:h-auto">
                       {skillCategories.map((category) => (
                         <TabsTrigger
                           key={category.id}
                           value={category.id}
-                          className="h-auto min-h-11 flex-none rounded-sm px-3 py-2 font-mono text-xs text-muted-foreground data-active:text-foreground"
+                          className="h-auto min-h-11 w-full rounded-sm px-2.5 py-2 text-center font-mono text-xs leading-snug whitespace-normal text-muted-foreground data-active:text-foreground"
                         >
                           {category.label}
                         </TabsTrigger>
@@ -280,7 +280,7 @@ export function AboutSection() {
                       <TabsContent
                         key={category.id}
                         value={category.id}
-                        className="pt-4"
+                        className="pt-4 lg:min-h-[120px]"
                       >
                         <div className="flex flex-wrap gap-2">
                           {category.skills.map((skill) => (
@@ -345,131 +345,128 @@ export function AboutSection() {
               </Card>
             </HoverLiftCard>
           </RevealOnScroll>
+
+          {/* Closing Quote Card */}
+          <RevealOnScroll delay={0.18} className="flex-1">
+            <HoverLiftCard className="h-full">
+              <Card className="relative flex h-full min-h-[180px] min-w-0 flex-col justify-center overflow-hidden rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+                <CardContent className="relative z-10">
+                  <div className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-tertiary">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-tertiary"
+                    />
+                    Philosophy
+                  </div>
+                  <h3 className="mt-3 font-heading text-2xl sm:text-3xl font-black italic tracking-tight text-foreground">
+                    &ldquo;Que sera, sera.&rdquo;
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                    Whatever will be, will be. Embrace adaptability, focus on
+                    what you can control, and leave the rest to unfold.
+                  </p>
+                </CardContent>
+              </Card>
+            </HoverLiftCard>
+          </RevealOnScroll>
         </div>
       </div>
 
-      {/* Education & Closing Philosophy */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Education & Honors Card */}
-        <RevealOnScroll className="lg:col-span-7">
-          <HoverLiftCard className="h-full">
-            <Card className="h-full min-w-0 rounded-lg border border-border/25 bg-muted/50 py-0 shadow-inner ring-0 dark:bg-[#080e1d]">
-              <div className="grid h-full grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1fr)]">
-                {/* Degree & University */}
-                <div className="flex items-start gap-4 p-6 sm:p-8">
-                  <GraduationCapIcon
-                    className="mt-0.5 size-8 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                      Education
-                    </div>
-                    <h3 className="mt-2 font-heading text-xl sm:text-2xl font-bold leading-tight text-foreground">
-                      B.S. in Information Technology
-                    </h3>
-                    <p className="mt-1.5 font-mono text-xs text-tertiary">
-                      Mobile &amp; Internet Technologies
-                    </p>
-                    <p className="mt-2 text-sm text-foreground">
-                      National University - Fairview
-                    </p>
-                    <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-                      GRADUATED: AUG 2026
-                    </p>
-                  </div>
-                </div>
-
-                <Separator className="bg-border/30 md:hidden" />
-                <Separator
-                  orientation="vertical"
-                  className="hidden bg-border/30 md:block"
+      {/* Full-Width Education & Honors Anchor */}
+      <RevealOnScroll delay={0.08} className="mt-6">
+        <HoverLiftCard>
+          <Card className="min-w-0 rounded-lg border border-border/25 bg-muted/50 py-0 shadow-inner ring-0 dark:bg-[#080e1d]">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_auto_minmax(0,1.5fr)]">
+              {/* Degree & University */}
+              <div className="flex items-start gap-4 p-6 sm:p-8">
+                <GraduationCapIcon
+                  className="mt-0.5 size-8 shrink-0 text-primary"
+                  aria-hidden="true"
                 />
-
-                {/* Honors & Scholar */}
-                <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+                <div className="min-w-0">
                   <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Honors &amp; Scholar
+                    Education
                   </div>
-                  <ul className="space-y-3.5">
-                    <li className="flex items-center gap-3">
-                      <TrophyIcon
-                        weight="fill"
-                        className="size-5 shrink-0 text-[var(--accent-gold)]"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <div className="text-sm font-semibold text-foreground">
-                          Magna Cum Laude
-                        </div>
-                        <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                          Academic Distinction
-                        </div>
-                      </div>
-                    </li>
-
-                    <li className="flex items-center gap-3">
-                      <CertificateIcon
-                        weight="fill"
-                        className="size-5 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <div className="text-sm font-semibold text-foreground">
-                          SM Foundation Scholar
-                        </div>
-                        <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                          Full Academic Scholarship
-                        </div>
-                      </div>
-                    </li>
-
-                    <li className="flex items-center gap-3">
-                      <MedalIcon
-                        weight="fill"
-                        className="size-5 shrink-0 text-tertiary"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <div className="text-sm font-semibold text-foreground">
-                          Consistent Dean&apos;s Lister
-                        </div>
-                        <div className="font-mono text-xs uppercase tracking-wider tabular-nums text-muted-foreground">
-                          2022 - 2026 Honor Roll
-                        </div>
-                      </div>
-                    </li>
-                  </ul>
+                  <h3 className="mt-2 font-heading text-xl sm:text-2xl font-bold leading-tight text-foreground">
+                    B.S. in Information Technology
+                  </h3>
+                  <p className="mt-1.5 font-mono text-xs text-tertiary">
+                    Mobile &amp; Internet Technologies
+                  </p>
+                  <p className="mt-2 text-sm text-foreground">
+                    National University - Fairview
+                  </p>
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
+                    GRADUATED: AUG 2026
+                  </p>
                 </div>
               </div>
-            </Card>
-          </HoverLiftCard>
-        </RevealOnScroll>
 
-        {/* Closing Quote Card */}
-        <RevealOnScroll delay={0.08} className="lg:col-span-5">
-          <HoverLiftCard className="h-full">
-            <Card className="relative h-full min-h-[180px] min-w-0 flex flex-col justify-center overflow-hidden rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
-              <CardContent className="relative z-10">
-                <div className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-tertiary">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-tertiary"
-                  />
-                  Philosophy
+              <Separator className="bg-border/30 lg:hidden" />
+              <Separator
+                orientation="vertical"
+                className="hidden bg-border/30 lg:block"
+              />
+
+              {/* Honors & Scholar */}
+              <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+                <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Honors &amp; Scholar
                 </div>
-                <h3 className="mt-3 font-heading text-2xl sm:text-3xl font-black italic tracking-tight text-foreground">
-                  &ldquo;Que sera, sera.&rdquo;
-                </h3>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-                  Whatever will be, will be. Embrace adaptability, focus on what
-                  you can control, and leave the rest to unfold.
-                </p>
-              </CardContent>
-            </Card>
-          </HoverLiftCard>
-        </RevealOnScroll>
-      </div>
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+                  <li className="flex items-start gap-3">
+                    <TrophyIcon
+                      weight="fill"
+                      className="mt-0.5 size-5 shrink-0 text-[var(--accent-gold)]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-foreground">
+                        Magna Cum Laude
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                        Academic Distinction
+                      </div>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <CertificateIcon
+                      weight="fill"
+                      className="mt-0.5 size-5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-foreground">
+                        SM Foundation Scholar
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                        Full Academic Scholarship
+                      </div>
+                    </div>
+                  </li>
+
+                  <li className="flex items-start gap-3">
+                    <MedalIcon
+                      weight="fill"
+                      className="mt-0.5 size-5 shrink-0 text-tertiary"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-foreground">
+                        Consistent Dean&apos;s Lister
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs uppercase tracking-wider tabular-nums text-muted-foreground">
+                        2022 - 2026 Honor Roll
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </Card>
+        </HoverLiftCard>
+      </RevealOnScroll>
     </section>
   );
 }
