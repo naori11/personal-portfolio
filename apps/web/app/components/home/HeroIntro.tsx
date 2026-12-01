@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "cn";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { TechBadge } from "../../../components/TechBadge";
 import { fadeInUp, staggerContainer, easings } from "../../../lib/motion";
 import { heroStack } from "./home-content";
 import { TerminalPreview } from "./TerminalPreview";
@@ -31,14 +31,14 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
         className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10"
       >
         <motion.div variants={fadeInUp} className="lg:col-span-7">
-          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-tertiary">
             Backend engineer / DevOps builder
           </p>
-          <h1 className="max-w-4xl font-heading text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.02] tracking-tight text-foreground text-balance">
+          <h1 className="max-w-4xl font-heading text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-[0.98] tracking-[-0.045em] text-foreground">
             Backend systems.{" "}
             <span className="block text-primary">Reliable delivery.</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
             I build backend applications and the delivery workflows that move
             them from development to production. My work spans integrations,
             deployment automation, cloud infrastructure, and connected systems.
@@ -81,12 +81,11 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
           >
             {heroStack.map((technology) => (
               <li key={technology}>
-                <Badge
+                <TechBadge
+                  tech={technology}
                   variant="outline"
-                  className="h-auto rounded-none bg-background/90 px-2.5 py-1 font-mono text-xs uppercase tracking-wider text-foreground"
-                >
-                  {technology}
-                </Badge>
+                  className="uppercase tracking-wider"
+                />
               </li>
             ))}
           </ul>
@@ -96,7 +95,7 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
           variants={fadeInUp}
           className="relative mx-auto w-full max-w-xl lg:col-span-5"
         >
-          <div className="relative ml-auto aspect-[4/5] w-[88%] overflow-hidden rounded-none border border-border bg-card">
+          <div className="relative ml-auto aspect-[4/5] w-[88%] overflow-hidden rounded-lg border border-border bg-card">
             <AnimatePresence>
               <motion.div
                 key={theme}

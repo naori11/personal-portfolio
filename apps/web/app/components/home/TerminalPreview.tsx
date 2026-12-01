@@ -37,11 +37,19 @@ export function TerminalPreview() {
       ref={terminalRef}
       role="img"
       aria-label="Deployment pipeline terminal"
-      className="relative min-h-44 overflow-hidden rounded-none border border-border bg-card p-5 font-mono text-xs text-card-foreground sm:p-6"
+      className="relative min-h-44 overflow-hidden rounded-lg border border-border bg-card p-5 font-mono text-xs text-card-foreground shadow-lg shadow-black/15 sm:p-6"
     >
       <div className="space-y-2">
         <p className="text-tertiary">λ main: ~/projects/portfolio</p>
-        <p className="text-foreground">$ terraform plan</p>
+        <p className="text-foreground">
+          $ terraform plan
+          {activeStep === 0 && !shouldReduceMotion && (
+            <span
+              aria-hidden="true"
+              className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-tertiary align-middle"
+            />
+          )}
+        </p>
 
         {activeStep >= 2 && (
           <p className="text-muted-foreground"># Refreshing state...</p>
