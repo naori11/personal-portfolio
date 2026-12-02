@@ -40,7 +40,11 @@ export function applyWheelAngleDelta(
   angleDelta: number,
   fullSweepRadians: number = WHEEL_FULL_SWEEP_RADIANS,
 ): number {
-  if (!Number.isFinite(fullSweepRadians) || fullSweepRadians <= 0) {
+  if (
+    !Number.isFinite(angleDelta) ||
+    !Number.isFinite(fullSweepRadians) ||
+    fullSweepRadians <= 0
+  ) {
     return clampVolume(currentVolume);
   }
   return clampVolume(currentVolume + angleDelta / fullSweepRadians);
@@ -51,6 +55,8 @@ export function getWheelStepFromDeltaY(
   deltaY: number,
   step: number = WHEEL_STEP_VOLUME,
 ): number {
-  if (!Number.isFinite(deltaY) || deltaY === 0) return 0;
+  if (!Number.isFinite(deltaY) || deltaY === 0 || !Number.isFinite(step)) {
+    return 0;
+  }
   return deltaY < 0 ? step : -step;
 }

@@ -24,8 +24,10 @@ describe("ipod-wheel helpers", () => {
     // Center button radius 32px, outer wheel radius 96px
     expect(isPointInWheelRing(0, 0, 32, 96)).toBe(false);
     expect(isPointInWheelRing(20, 20, 32, 96)).toBe(false);
+    expect(isPointInWheelRing(32, 0, 32, 96)).toBe(true);
     expect(isPointInWheelRing(0, -64, 32, 96)).toBe(true);
     expect(isPointInWheelRing(64, 0, 32, 96)).toBe(true);
+    expect(isPointInWheelRing(0, 96, 32, 96)).toBe(true);
     expect(isPointInWheelRing(97, 0, 32, 96)).toBe(false);
   });
 
@@ -46,6 +48,9 @@ describe("ipod-wheel helpers", () => {
     );
     expect(counterClockwiseDelta).toBeLessThan(0);
     expect(counterClockwiseDelta).toBeGreaterThan(-0.1);
+
+    expect(normalizeAngleDelta(Number.NaN)).toBe(0);
+    expect(normalizeAngleDelta(Number.POSITIVE_INFINITY)).toBe(0);
   });
 
   it("maps clockwise wheel rotation to volume increase and counter-clockwise to decrease", () => {
@@ -53,11 +58,17 @@ describe("ipod-wheel helpers", () => {
     expect(applyWheelAngleDelta(0.2, halfSweep)).toBeCloseTo(0.7, 5);
     expect(applyWheelAngleDelta(0.5, -halfSweep)).toBeCloseTo(0, 5);
     expect(applyWheelAngleDelta(0.8, halfSweep)).toBe(1);
+    expect(applyWheelAngleDelta(0.4, Number.NaN)).toBe(0.4);
+    expect(applyWheelAngleDelta(0.4, Number.POSITIVE_INFINITY)).toBe(0.4);
+    expect(applyWheelAngleDelta(0.4, 0.5, 0)).toBe(0.4);
+    expect(applyWheelAngleDelta(0.4, 0.5, Number.NaN)).toBe(0.4);
   });
 
   it("maps scroll wheel deltaY to signed volume steps", () => {
     expect(getWheelStepFromDeltaY(-100)).toBe(WHEEL_STEP_VOLUME);
     expect(getWheelStepFromDeltaY(100)).toBe(-WHEEL_STEP_VOLUME);
     expect(getWheelStepFromDeltaY(0)).toBe(0);
+    expect(getWheelStepFromDeltaY(Number.NaN)).toBe(0);
+    expect(getWheelStepFromDeltaY(-100, Number.NaN)).toBe(0);
   });
 });

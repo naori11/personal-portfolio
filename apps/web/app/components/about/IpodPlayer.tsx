@@ -105,6 +105,7 @@ export function IpodPlayer() {
   const isMutedRef = useRef(false);
   const volumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pointerPinCleanupRef = useRef<(() => void) | null>(null);
+  const wheelDragCleanupRef = useRef<(() => void) | null>(null);
   const wheelRef = useRef<HTMLDivElement | null>(null);
   const suppressNextClickRef = useRef(false);
   const suppressClickResetTimeoutRef = useRef<ReturnType<
@@ -188,6 +189,11 @@ export function IpodPlayer() {
     pointerPinCleanupRef.current = null;
   }, []);
 
+  const clearWheelDragListeners = useCallback(() => {
+    wheelDragCleanupRef.current?.();
+    wheelDragCleanupRef.current = null;
+  }, []);
+
   const openVolumeBar = useCallback(() => {
     setIsVolumeBarOpen(true);
     scheduleVolumeBarClose();
@@ -226,11 +232,16 @@ export function IpodPlayer() {
     return () => {
       clearVolumeTimer();
       clearVolumeBarPointerListeners();
+      clearWheelDragListeners();
       if (suppressClickResetTimeoutRef.current !== null) {
         clearTimeout(suppressClickResetTimeoutRef.current);
       }
     };
-  }, [clearVolumeBarPointerListeners, clearVolumeTimer]);
+  }, [
+    clearVolumeBarPointerListeners,
+    clearVolumeTimer,
+    clearWheelDragListeners,
+  ]);
 
   const fadeAudioVolume = useCallback(
     (
@@ -300,6 +311,7 @@ export function IpodPlayer() {
     async function loadTracks() {
       cancelFade();
       clearVolumeBarPointerListeners();
+      clearWheelDragListeners();
       wheelDragRef.current = null;
       setIsWheelScrubbing(false);
       volumeBarPinsRef.current = {
@@ -354,6 +366,7 @@ export function IpodPlayer() {
     cancelFade,
     clearVolumeBarPointerListeners,
     clearVolumeTimer,
+    clearWheelDragListeners,
     fetchNonce,
     setSafeVolume,
   ]);
@@ -459,34 +472,36 @@ export function IpodPlayer() {
   const applyVolume = useCallback(
     (nextVolume: number) => {
       const clamped = clampVolume(nextVolume);
+      const normalized = clamped < 0.005 ? 0 : clamped;
       cancelFade();
-      volumeRef.current = clamped;
-      if (clamped > 0) {
-        lastNonZeroVolumeRef.current = clamped;
+      pendingIndexRef.current = currentIndex;
+      volumeRef.current = normalized;
+      if (Math.round(normalized * 100) > 0) {
+        lastNonZeroVolumeRef.current = normalized;
       }
-      setVolume(clamped);
+      setVolume(normalized);
 
       if (audioRef.current) {
-        setSafeVolume(audioRef.current, clamped);
+        setSafeVolume(audioRef.current, normalized);
       }
 
-      if (clamped > 0 && isMutedRef.current) {
+      if (normalized > 0 && isMutedRef.current) {
         isMutedRef.current = false;
         setIsMuted(false);
       }
 
       openVolumeBar();
     },
-    [cancelFade, openVolumeBar, setSafeVolume],
+    [cancelFade, currentIndex, openVolumeBar, setSafeVolume],
   );
 
   const handleToggleMute = useCallback(() => {
     if (status !== "ready" || !currentTrack) return;
 
-    if (isMutedRef.current || volumeRef.current === 0) {
+    if (isMutedRef.current || Math.round(volumeRef.current * 100) === 0) {
       isMutedRef.current = false;
       setIsMuted(false);
-      if (volumeRef.current === 0) {
+      if (Math.round(volumeRef.current * 100) === 0) {
         applyVolume(lastNonZeroVolumeRef.current || 1);
       } else {
         openVolumeBar();
@@ -534,7 +549,7 @@ export function IpodPlayer() {
       if (step === 0) return;
 
       event.preventDefault();
-      applyVolume(volumeRef.current + step);
+      applyVolume(Math.round((volumeRef.current + step) * 100) / 100);
     };
 
     wheel.addEventListener("wheel", handleNativeWheel, { passive: false });
@@ -542,6 +557,40 @@ export function IpodPlayer() {
       wheel.removeEventListener("wheel", handleNativeWheel);
     };
   }, [applyVolume, currentTrack, status]);
+
+  const finishWheelDrag = useCallback(
+    (pointerId: number) => {
+      const drag = wheelDragRef.current;
+      if (!drag || drag.pointerId !== pointerId) return;
+
+      clearWheelDragListeners();
+      const wasScrubbing = drag.isScrubbing;
+      wheelDragRef.current = null;
+      setIsWheelScrubbing(false);
+
+      if (wasScrubbing) {
+        suppressNextClickRef.current = true;
+        scheduleClickSuppressionReset();
+        setVolumeBarPin("wheelDrag", false);
+
+        const wheel = wheelRef.current;
+        if (
+          wheel &&
+          typeof wheel.hasPointerCapture === "function" &&
+          typeof wheel.releasePointerCapture === "function"
+        ) {
+          try {
+            if (wheel.hasPointerCapture(pointerId)) {
+              wheel.releasePointerCapture(pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer capture cleanup errors
+          }
+        }
+      }
+    },
+    [clearWheelDragListeners, scheduleClickSuppressionReset, setVolumeBarPin],
+  );
 
   const handleWheelPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
@@ -563,9 +612,11 @@ export function IpodPlayer() {
 
       if (!isPointInWheelRing(dx, dy, innerRadius, outerRadius)) return;
 
+      clearWheelDragListeners();
       suppressNextClickRef.current = false;
+      const pointerId = event.pointerId;
       wheelDragRef.current = {
-        pointerId: event.pointerId,
+        pointerId,
         startX: event.clientX,
         startY: event.clientY,
         lastAngle: computeAngleFromCenter(dx, dy),
@@ -573,8 +624,27 @@ export function IpodPlayer() {
         centerX,
         centerY,
       };
+
+      if (typeof window === "undefined") return;
+
+      const handleWindowPointerEnd = (windowEvent: PointerEvent) => {
+        if (windowEvent.pointerId !== pointerId) return;
+        finishWheelDrag(pointerId);
+      };
+
+      window.addEventListener("pointerup", handleWindowPointerEnd, {
+        once: true,
+      });
+      window.addEventListener("pointercancel", handleWindowPointerEnd, {
+        once: true,
+      });
+
+      wheelDragCleanupRef.current = () => {
+        window.removeEventListener("pointerup", handleWindowPointerEnd);
+        window.removeEventListener("pointercancel", handleWindowPointerEnd);
+      };
     },
-    [currentTrack, status],
+    [clearWheelDragListeners, currentTrack, finishWheelDrag, status],
   );
 
   const handleWheelPointerMove = useCallback(
@@ -618,33 +688,9 @@ export function IpodPlayer() {
 
   const endWheelDrag = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
-      const drag = wheelDragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) return;
-
-      const wasScrubbing = drag.isScrubbing;
-      wheelDragRef.current = null;
-      setIsWheelScrubbing(false);
-
-      if (wasScrubbing) {
-        suppressNextClickRef.current = true;
-        scheduleClickSuppressionReset();
-        setVolumeBarPin("wheelDrag", false);
-
-        if (
-          typeof event.currentTarget.hasPointerCapture === "function" &&
-          typeof event.currentTarget.releasePointerCapture === "function"
-        ) {
-          try {
-            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-              event.currentTarget.releasePointerCapture(event.pointerId);
-            }
-          } catch {
-            // Ignore synthetic pointer capture cleanup errors
-          }
-        }
-      }
+      finishWheelDrag(event.pointerId);
     },
-    [scheduleClickSuppressionReset, setVolumeBarPin],
+    [finishWheelDrag],
   );
 
   const handleWheelClickCapture = useCallback(
@@ -671,14 +717,18 @@ export function IpodPlayer() {
         event.key === "VolumeUp"
       ) {
         event.preventDefault();
-        applyVolume(volumeRef.current + WHEEL_STEP_VOLUME);
+        applyVolume(
+          Math.round((volumeRef.current + WHEEL_STEP_VOLUME) * 100) / 100,
+        );
       } else if (
         event.key === "ArrowDown" ||
         event.key === "ArrowLeft" ||
         event.key === "VolumeDown"
       ) {
         event.preventDefault();
-        applyVolume(volumeRef.current - WHEEL_STEP_VOLUME);
+        applyVolume(
+          Math.round((volumeRef.current - WHEEL_STEP_VOLUME) * 100) / 100,
+        );
       }
     },
     [applyVolume, currentTrack, status],
@@ -1009,11 +1059,11 @@ export function IpodPlayer() {
               type="button"
               onClick={handleToggleMute}
               disabled={controlsDisabled}
-              aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-              aria-pressed={isMuted}
+              aria-label={isEffectivelyMuted ? "Unmute audio" : "Mute audio"}
+              aria-pressed={isEffectivelyMuted}
               className="absolute top-1 left-1/2 flex min-h-11 min-w-11 -translate-x-1/2 items-center justify-center rounded-full text-secondary-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
             >
-              {isMuted ? (
+              {isEffectivelyMuted ? (
                 <SpeakerSlashIcon className="size-4" aria-hidden="true" />
               ) : (
                 <SpeakerHighIcon className="size-4" aria-hidden="true" />

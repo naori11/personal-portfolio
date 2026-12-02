@@ -440,38 +440,41 @@ describe("IpodPlayer", () => {
     });
 
     vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Mute audio" }));
+      const volumeBar = screen.getByTestId("ipod-volume-bar");
+      const volumeSlider = screen.getByRole("slider", { name: "Volume" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Mute audio" }));
-    const volumeBar = screen.getByTestId("ipod-volume-bar");
-    const volumeSlider = screen.getByRole("slider", { name: "Volume" });
+      fireEvent.mouseEnter(volumeBar);
+      fireEvent.focus(volumeSlider);
+      fireEvent.pointerDown(volumeSlider);
+      fireEvent.pointerUp(volumeSlider);
 
-    fireEvent.mouseEnter(volumeBar);
-    fireEvent.focus(volumeSlider);
-    fireEvent.pointerDown(volumeSlider);
-    fireEvent.pointerUp(volumeSlider);
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
 
-    act(() => {
-      vi.advanceTimersByTime(2500);
-    });
-    expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
+      fireEvent.mouseLeave(volumeBar);
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
 
-    fireEvent.mouseLeave(volumeBar);
-    act(() => {
-      vi.advanceTimersByTime(2500);
-    });
-    expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
+      fireEvent.blur(volumeSlider);
+      act(() => {
+        vi.advanceTimersByTime(1999);
+      });
+      expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
 
-    fireEvent.blur(volumeSlider);
-    act(() => {
-      vi.advanceTimersByTime(1999);
-    });
-    expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
-
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
-    expect(screen.queryByTestId("ipod-volume-bar")).not.toBeInTheDocument();
-    expect(screen.getByTestId("ipod-seek-bar")).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(screen.queryByTestId("ipod-volume-bar")).not.toBeInTheDocument();
+      expect(screen.getByTestId("ipod-seek-bar")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("clears the pointer pin when pointerup occurs outside the LCD volume bar", async () => {
@@ -490,23 +493,26 @@ describe("IpodPlayer", () => {
     });
 
     vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Mute audio" }));
+      const volumeSlider = screen.getByRole("slider", { name: "Volume" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Mute audio" }));
-    const volumeSlider = screen.getByRole("slider", { name: "Volume" });
+      fireEvent.pointerDown(volumeSlider);
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
 
-    fireEvent.pointerDown(volumeSlider);
-    act(() => {
-      vi.advanceTimersByTime(2500);
-    });
-    expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
+      // Pointer released outside the volume bar (e.g. on document.body)
+      fireEvent.pointerUp(document.body);
 
-    // Pointer released outside the volume bar (e.g. on document.body)
-    fireEvent.pointerUp(document.body);
-
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-    expect(screen.queryByTestId("ipod-volume-bar")).not.toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(screen.queryByTestId("ipod-volume-bar")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("adjusts volume via circular Click Wheel drag without triggering wheel buttons on release", async () => {
@@ -665,5 +671,99 @@ describe("IpodPlayer", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("clears pre-threshold Click Wheel pointer state when pointerup occurs outside the wheel", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ tracks: sampleTracks }),
+      }),
+    );
+
+    const { container } = render(<IpodPlayer />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+    });
+
+    const wheel = screen.getByTestId("ipod-click-wheel");
+    vi.spyOn(wheel, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 192,
+      height: 192,
+      right: 192,
+      bottom: 192,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const audio = container.querySelector("audio")!;
+    expect(audio.volume).toBe(1);
+
+    // Press on wheel ring at 12 o'clock (96, 20), move < 6px, then release outside wheel on window
+    fireEvent.pointerDown(wheel, { clientX: 96, clientY: 20, pointerId: 1 });
+    fireEvent.pointerMove(wheel, { clientX: 98, clientY: 21, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX: 98, clientY: 21, pointerId: 1 });
+
+    // Later unpressed pointermove across the wheel must not scrub or change volume
+    fireEvent.pointerMove(wheel, { clientX: 20, clientY: 96, pointerId: 1 });
+    expect(audio.volume).toBe(1);
+    expect(
+      screen.queryByRole("slider", { name: "Volume" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("steps down cleanly from 30% to 0% without float drift and restores last non-zero volume on unmute", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ tracks: sampleTracks }),
+      }),
+    );
+
+    const { container } = render(<IpodPlayer />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+    });
+
+    const audio = container.querySelector("audio")!;
+    const muteButton = screen.getByRole("button", { name: "Mute audio" });
+
+    // Open volume bar and set volume to 30%
+    fireEvent.click(muteButton);
+    const volumeSlider = screen.getByRole("slider", { name: "Volume" });
+    fireEvent.change(volumeSlider, { target: { value: "30" } });
+    expect(audio.volume).toBeCloseTo(0.3, 5);
+    expect(screen.getByText("30%")).toBeInTheDocument();
+
+    // Focus wheel button and step down 6 times with ArrowDown (6 * 0.05 = 0.30)
+    const wheelMuteButton = screen.getByRole("button", { name: "Mute audio" });
+    wheelMuteButton.focus();
+    for (let i = 0; i < 6; i += 1) {
+      fireEvent.keyDown(wheelMuteButton, { key: "ArrowDown" });
+    }
+
+    expect(audio.volume).toBe(0);
+    expect(screen.getByText("0%")).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveValue("0");
+
+    const unmuteButton = screen.getByRole("button", { name: "Unmute audio" });
+    expect(unmuteButton).toHaveAttribute("aria-pressed", "true");
+
+    // Clicking Unmute audio restores the last non-zero step (0.05 / 5%)
+    fireEvent.click(unmuteButton);
+    expect(audio.volume).toBeCloseTo(0.05, 5);
+    expect(screen.getByText("5%")).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveValue("5");
+    expect(screen.getByRole("button", { name: "Mute audio" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 });
