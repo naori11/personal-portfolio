@@ -113,8 +113,8 @@ export function ContactSection() {
             Get in <span className="text-primary">Touch</span>
           </h2>
           <p className="mt-3 text-base sm:text-lg text-muted-foreground">
-            Want to discuss a project, ask about my work, or just talk tech?
-            Send me a message.
+            Want to talk cloud infrastructure, collaborate on a project, or just
+            talk tech? Send me a message.
           </p>
         </header>
       </RevealOnScroll>
@@ -139,7 +139,7 @@ export function ContactSection() {
                         name="name"
                         type="text"
                         autoComplete="name"
-                        placeholder="Jane Rivera"
+                        placeholder="John Doe"
                         required
                         disabled={pending}
                         className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
@@ -178,7 +178,7 @@ export function ContactSection() {
                       id="contact-subject"
                       name="subject"
                       type="text"
-                      placeholder="Backend / Cloud Role Inquiry"
+                      placeholder="Cloud / Infrastructure Inquiry"
                       required
                       disabled={pending}
                       className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
@@ -196,7 +196,7 @@ export function ContactSection() {
                       id="contact-message"
                       name="message"
                       rows={3}
-                      placeholder="Share project scope or role details…"
+                      placeholder="Share project scope, infrastructure topics, or collaboration details…"
                       required
                       disabled={pending}
                       className="min-h-24 rounded-md border-input text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring"
@@ -288,7 +288,7 @@ export function ContactSection() {
                       Location
                     </p>
                     <p className="mt-1 font-heading text-sm font-medium text-foreground">
-                      Caloocan City, PH // Remote
+                      Caloocan City, Metro Manila, PH
                     </p>
                   </div>
                 </div>
