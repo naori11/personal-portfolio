@@ -140,6 +140,10 @@ describe(":root.light Architectural Paper & Midnight Ink palette", () => {
       parsed[token] = rgb;
     }
 
+    expect(relativeLuminance(parsed.background!)).toBeGreaterThan(
+      relativeLuminance(parsed.card!),
+    );
+
     const bgValue = parseTokenValue(lightBlock, "background");
     const cardValue = parseTokenValue(lightBlock, "card");
     const primaryValue = parseTokenValue(lightBlock, "primary");
@@ -153,6 +157,14 @@ describe(":root.light Architectural Paper & Midnight Ink palette", () => {
     const bg = oklchStringToRgb(parseTokenValue(lightBlock, "background"));
     const fg = oklchStringToRgb(parseTokenValue(lightBlock, "foreground"));
     const card = oklchStringToRgb(parseTokenValue(lightBlock, "card"));
+    const popover = oklchStringToRgb(parseTokenValue(lightBlock, "popover"));
+    const popoverFg = oklchStringToRgb(
+      parseTokenValue(lightBlock, "popover-foreground"),
+    );
+    const accent = oklchStringToRgb(parseTokenValue(lightBlock, "accent"));
+    const accentFg = oklchStringToRgb(
+      parseTokenValue(lightBlock, "accent-foreground"),
+    );
     const secondary = oklchStringToRgb(
       parseTokenValue(lightBlock, "secondary"),
     );
@@ -178,6 +190,8 @@ describe(":root.light Architectural Paper & Midnight Ink palette", () => {
 
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(fg, card)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(popoverFg, popover)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(accentFg, accent)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(mutedFg, bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(mutedFg, card)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(secondaryFg, secondary)).toBeGreaterThanOrEqual(4.5);
@@ -189,5 +203,6 @@ describe(":root.light Architectural Paper & Midnight Ink palette", () => {
     expect(contrastRatio(destructive, card)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(accentGold, card)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(input, card)).toBeGreaterThanOrEqual(3.0);
+    expect(contrastRatio(input, bg)).toBeGreaterThanOrEqual(3.0);
   });
 });
