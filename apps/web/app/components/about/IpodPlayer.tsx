@@ -10,12 +10,24 @@ import {
   SkipBackIcon,
   SkipForwardIcon,
   SpeakerHighIcon,
+  SpeakerLowIcon,
   SpeakerSlashIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "cn";
 import { easings } from "../../../lib/motion";
+import {
+  VOLUME_BAR_TIMEOUT_MS,
+  WHEEL_DRAG_THRESHOLD_PX,
+  WHEEL_STEP_VOLUME,
+  applyWheelAngleDelta,
+  clampVolume,
+  computeAngleFromCenter,
+  getWheelStepFromDeltaY,
+  isPointInWheelRing,
+  normalizeAngleDelta,
+} from "./ipod-wheel";
 
 const FADE_OUT_MS = 160;
 const FADE_IN_MS = 220;
@@ -84,6 +96,36 @@ export function IpodPlayer() {
     Record<string, boolean>
   >({});
   const [fetchNonce, setFetchNonce] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [isVolumeBarOpen, setIsVolumeBarOpen] = useState(false);
+  const [isWheelScrubbing, setIsWheelScrubbing] = useState(false);
+
+  const volumeRef = useRef(1);
+  const lastNonZeroVolumeRef = useRef(1);
+  const isMutedRef = useRef(false);
+  const volumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pointerPinCleanupRef = useRef<(() => void) | null>(null);
+  const wheelDragCleanupRef = useRef<(() => void) | null>(null);
+  const wheelRef = useRef<HTMLDivElement | null>(null);
+  const suppressNextClickRef = useRef(false);
+  const suppressClickResetTimeoutRef = useRef<ReturnType<
+    typeof setTimeout
+  > | null>(null);
+  const wheelDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastAngle: number;
+    isScrubbing: boolean;
+    centerX: number;
+    centerY: number;
+  } | null>(null);
+  const volumeBarPinsRef = useRef({
+    hover: false,
+    focus: false,
+    pointer: false,
+    wheelDrag: false,
+  });
 
   const currentTrack = tracks[currentIndex] ?? null;
 
@@ -108,6 +150,98 @@ export function IpodPlayer() {
     },
     [],
   );
+
+  const clearVolumeTimer = useCallback(() => {
+    if (volumeTimerRef.current !== null) {
+      clearTimeout(volumeTimerRef.current);
+      volumeTimerRef.current = null;
+    }
+  }, []);
+
+  const isVolumeBarPinned = useCallback(() => {
+    const pins = volumeBarPinsRef.current;
+    return pins.hover || pins.focus || pins.pointer || pins.wheelDrag;
+  }, []);
+
+  const scheduleVolumeBarClose = useCallback(() => {
+    clearVolumeTimer();
+    if (isVolumeBarPinned()) return;
+    volumeTimerRef.current = setTimeout(() => {
+      volumeTimerRef.current = null;
+      setIsVolumeBarOpen(false);
+    }, VOLUME_BAR_TIMEOUT_MS);
+  }, [clearVolumeTimer, isVolumeBarPinned]);
+
+  const setVolumeBarPin = useCallback(
+    (source: "hover" | "focus" | "pointer" | "wheelDrag", pinned: boolean) => {
+      volumeBarPinsRef.current[source] = pinned;
+      if (isVolumeBarPinned()) {
+        clearVolumeTimer();
+        return;
+      }
+      scheduleVolumeBarClose();
+    },
+    [clearVolumeTimer, isVolumeBarPinned, scheduleVolumeBarClose],
+  );
+
+  const clearVolumeBarPointerListeners = useCallback(() => {
+    pointerPinCleanupRef.current?.();
+    pointerPinCleanupRef.current = null;
+  }, []);
+
+  const clearWheelDragListeners = useCallback(() => {
+    wheelDragCleanupRef.current?.();
+    wheelDragCleanupRef.current = null;
+  }, []);
+
+  const openVolumeBar = useCallback(() => {
+    setIsVolumeBarOpen(true);
+    scheduleVolumeBarClose();
+  }, [scheduleVolumeBarClose]);
+
+  const handleVolumeBarPointerDown = useCallback(() => {
+    clearVolumeBarPointerListeners();
+    setVolumeBarPin("pointer", true);
+
+    if (typeof window === "undefined") return;
+
+    const handleWindowPointerEnd = () => {
+      clearVolumeBarPointerListeners();
+      setVolumeBarPin("pointer", false);
+    };
+
+    window.addEventListener("pointerup", handleWindowPointerEnd, {
+      once: true,
+    });
+    window.addEventListener("pointercancel", handleWindowPointerEnd, {
+      once: true,
+    });
+
+    pointerPinCleanupRef.current = () => {
+      window.removeEventListener("pointerup", handleWindowPointerEnd);
+      window.removeEventListener("pointercancel", handleWindowPointerEnd);
+    };
+  }, [clearVolumeBarPointerListeners, setVolumeBarPin]);
+
+  const handleVolumeBarPointerEnd = useCallback(() => {
+    clearVolumeBarPointerListeners();
+    setVolumeBarPin("pointer", false);
+  }, [clearVolumeBarPointerListeners, setVolumeBarPin]);
+
+  useEffect(() => {
+    return () => {
+      clearVolumeTimer();
+      clearVolumeBarPointerListeners();
+      clearWheelDragListeners();
+      if (suppressClickResetTimeoutRef.current !== null) {
+        clearTimeout(suppressClickResetTimeoutRef.current);
+      }
+    };
+  }, [
+    clearVolumeBarPointerListeners,
+    clearVolumeTimer,
+    clearWheelDragListeners,
+  ]);
 
   const fadeAudioVolume = useCallback(
     (
@@ -176,10 +310,22 @@ export function IpodPlayer() {
 
     async function loadTracks() {
       cancelFade();
+      clearVolumeBarPointerListeners();
+      clearWheelDragListeners();
+      wheelDragRef.current = null;
+      setIsWheelScrubbing(false);
+      volumeBarPinsRef.current = {
+        hover: false,
+        focus: false,
+        pointer: false,
+        wheelDrag: false,
+      };
+      clearVolumeTimer();
+      setIsVolumeBarOpen(false);
       shouldPlayOnTrackChangeRef.current = false;
       pendingIndexRef.current = 0;
       if (audioRef.current) {
-        setSafeVolume(audioRef.current, 1);
+        setSafeVolume(audioRef.current, volumeRef.current);
       }
       setStatus("loading");
       try {
@@ -216,9 +362,17 @@ export function IpodPlayer() {
       active = false;
       controller.abort();
     };
-  }, [cancelFade, fetchNonce, setSafeVolume]);
+  }, [
+    cancelFade,
+    clearVolumeBarPointerListeners,
+    clearVolumeTimer,
+    clearWheelDragListeners,
+    fetchNonce,
+    setSafeVolume,
+  ]);
 
   useEffect(() => {
+    isMutedRef.current = isMuted;
     const audio = audioRef.current;
     if (!audio) return;
     audio.muted = isMuted;
@@ -228,10 +382,10 @@ export function IpodPlayer() {
     (audio: HTMLAudioElement, options?: { fadeIn?: boolean }) => {
       const requestId = ++playRequestIdRef.current;
       if (options?.fadeIn) {
-        fadeAudioVolume(audio, 0, 1, FADE_IN_MS);
+        fadeAudioVolume(audio, 0, volumeRef.current, FADE_IN_MS);
       } else {
         cancelFade();
-        setSafeVolume(audio, 1);
+        setSafeVolume(audio, volumeRef.current);
       }
 
       const playPromise = audio.play();
@@ -240,7 +394,7 @@ export function IpodPlayer() {
           if (playRequestIdRef.current !== requestId) return;
           if (err instanceof DOMException && err.name === "AbortError") return;
           cancelFade();
-          setSafeVolume(audio, 1);
+          setSafeVolume(audio, volumeRef.current);
           setIsPlaying(false);
         });
       }
@@ -272,7 +426,7 @@ export function IpodPlayer() {
       shouldPlayOnTrackChangeRef.current = false;
       playRequestIdRef.current += 1;
       audio.pause();
-      setSafeVolume(audio, 1);
+      setSafeVolume(audio, volumeRef.current);
       setIsPlaying(false);
       return;
     }
@@ -315,9 +469,270 @@ export function IpodPlayer() {
     [cancelFade, fadeAudioVolume, isPlaying, status, tracks.length],
   );
 
+  const applyVolume = useCallback(
+    (nextVolume: number) => {
+      const clamped = clampVolume(nextVolume);
+      const normalized = clamped < 0.005 ? 0 : clamped;
+      cancelFade();
+      pendingIndexRef.current = currentIndex;
+      volumeRef.current = normalized;
+      if (Math.round(normalized * 100) > 0) {
+        lastNonZeroVolumeRef.current = normalized;
+      }
+      setVolume(normalized);
+
+      if (audioRef.current) {
+        setSafeVolume(audioRef.current, normalized);
+      }
+
+      if (normalized > 0 && isMutedRef.current) {
+        isMutedRef.current = false;
+        setIsMuted(false);
+      }
+
+      openVolumeBar();
+    },
+    [cancelFade, currentIndex, openVolumeBar, setSafeVolume],
+  );
+
   const handleToggleMute = useCallback(() => {
-    setIsMuted((prev) => !prev);
+    if (status !== "ready" || !currentTrack) return;
+
+    if (isMutedRef.current || Math.round(volumeRef.current * 100) === 0) {
+      isMutedRef.current = false;
+      setIsMuted(false);
+      if (Math.round(volumeRef.current * 100) === 0) {
+        applyVolume(lastNonZeroVolumeRef.current || 1);
+      } else {
+        openVolumeBar();
+      }
+      return;
+    }
+
+    isMutedRef.current = true;
+    setIsMuted(true);
+    openVolumeBar();
+  }, [applyVolume, currentTrack, openVolumeBar, status]);
+
+  const handleVolumeSliderChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const nextPercent = Number(event.target.value);
+      applyVolume(nextPercent / 100);
+    },
+    [applyVolume],
+  );
+
+  const scheduleClickSuppressionReset = useCallback(() => {
+    if (suppressClickResetTimeoutRef.current !== null) {
+      clearTimeout(suppressClickResetTimeoutRef.current);
+    }
+    suppressClickResetTimeoutRef.current = setTimeout(() => {
+      suppressNextClickRef.current = false;
+      suppressClickResetTimeoutRef.current = null;
+    }, 0);
   }, []);
+
+  useEffect(() => {
+    const wheel = wheelRef.current;
+    if (!wheel) return;
+
+    const handleNativeWheel = (event: WheelEvent) => {
+      if (status !== "ready" || !currentTrack) return;
+      if (
+        typeof document === "undefined" ||
+        !wheel.contains(document.activeElement)
+      ) {
+        return;
+      }
+
+      const step = getWheelStepFromDeltaY(event.deltaY);
+      if (step === 0) return;
+
+      event.preventDefault();
+      applyVolume(Math.round((volumeRef.current + step) * 100) / 100);
+    };
+
+    wheel.addEventListener("wheel", handleNativeWheel, { passive: false });
+    return () => {
+      wheel.removeEventListener("wheel", handleNativeWheel);
+    };
+  }, [applyVolume, currentTrack, status]);
+
+  const finishWheelDrag = useCallback(
+    (pointerId: number) => {
+      const drag = wheelDragRef.current;
+      if (!drag || drag.pointerId !== pointerId) return;
+
+      clearWheelDragListeners();
+      const wasScrubbing = drag.isScrubbing;
+      wheelDragRef.current = null;
+      setIsWheelScrubbing(false);
+
+      if (wasScrubbing) {
+        suppressNextClickRef.current = true;
+        scheduleClickSuppressionReset();
+        setVolumeBarPin("wheelDrag", false);
+
+        const wheel = wheelRef.current;
+        if (
+          wheel &&
+          typeof wheel.hasPointerCapture === "function" &&
+          typeof wheel.releasePointerCapture === "function"
+        ) {
+          try {
+            if (wheel.hasPointerCapture(pointerId)) {
+              wheel.releasePointerCapture(pointerId);
+            }
+          } catch {
+            // Ignore synthetic pointer capture cleanup errors
+          }
+        }
+      }
+    },
+    [clearWheelDragListeners, scheduleClickSuppressionReset, setVolumeBarPin],
+  );
+
+  const handleWheelPointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (status !== "ready" || !currentTrack) return;
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+
+      const wheel = wheelRef.current;
+      if (!wheel) return;
+
+      const rect = wheel.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const dx = event.clientX - centerX;
+      const dy = event.clientY - centerY;
+      const outerRadius = rect.width / 2;
+      const innerRadius = rect.width / 6;
+
+      if (!isPointInWheelRing(dx, dy, innerRadius, outerRadius)) return;
+
+      clearWheelDragListeners();
+      suppressNextClickRef.current = false;
+      const pointerId = event.pointerId;
+      wheelDragRef.current = {
+        pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        lastAngle: computeAngleFromCenter(dx, dy),
+        isScrubbing: false,
+        centerX,
+        centerY,
+      };
+
+      if (typeof window === "undefined") return;
+
+      const handleWindowPointerEnd = (windowEvent: PointerEvent) => {
+        if (windowEvent.pointerId !== pointerId) return;
+        finishWheelDrag(pointerId);
+      };
+
+      window.addEventListener("pointerup", handleWindowPointerEnd, {
+        once: true,
+      });
+      window.addEventListener("pointercancel", handleWindowPointerEnd, {
+        once: true,
+      });
+
+      wheelDragCleanupRef.current = () => {
+        window.removeEventListener("pointerup", handleWindowPointerEnd);
+        window.removeEventListener("pointercancel", handleWindowPointerEnd);
+      };
+    },
+    [clearWheelDragListeners, currentTrack, finishWheelDrag, status],
+  );
+
+  const handleWheelPointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      const drag = wheelDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+
+      if (!drag.isScrubbing) {
+        const moved = Math.hypot(
+          event.clientX - drag.startX,
+          event.clientY - drag.startY,
+        );
+        if (moved < WHEEL_DRAG_THRESHOLD_PX) return;
+
+        drag.isScrubbing = true;
+        setIsWheelScrubbing(true);
+        setVolumeBarPin("wheelDrag", true);
+
+        if (typeof event.currentTarget.setPointerCapture === "function") {
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            // Ignore synthetic test events without active pointer capture state
+          }
+        }
+      }
+
+      const nextAngle = computeAngleFromCenter(
+        event.clientX - drag.centerX,
+        event.clientY - drag.centerY,
+      );
+      const deltaAngle = normalizeAngleDelta(nextAngle - drag.lastAngle);
+      drag.lastAngle = nextAngle;
+
+      if (Math.abs(deltaAngle) > 0) {
+        applyVolume(applyWheelAngleDelta(volumeRef.current, deltaAngle));
+      }
+    },
+    [applyVolume, setVolumeBarPin],
+  );
+
+  const endWheelDrag = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      finishWheelDrag(event.pointerId);
+    },
+    [finishWheelDrag],
+  );
+
+  const handleWheelClickCapture = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (!suppressNextClickRef.current) return;
+      suppressNextClickRef.current = false;
+      if (suppressClickResetTimeoutRef.current !== null) {
+        clearTimeout(suppressClickResetTimeoutRef.current);
+        suppressClickResetTimeoutRef.current = null;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    [],
+  );
+
+  const handleWheelKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (status !== "ready" || !currentTrack) return;
+
+      if (
+        event.key === "ArrowUp" ||
+        event.key === "ArrowRight" ||
+        event.key === "VolumeUp"
+      ) {
+        event.preventDefault();
+        applyVolume(
+          Math.round((volumeRef.current + WHEEL_STEP_VOLUME) * 100) / 100,
+        );
+      } else if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowLeft" ||
+        event.key === "VolumeDown"
+      ) {
+        event.preventDefault();
+        applyVolume(
+          Math.round((volumeRef.current - WHEEL_STEP_VOLUME) * 100) / 100,
+        );
+      }
+    },
+    [applyVolume, currentTrack, status],
+  );
 
   const handleSeek = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -351,7 +766,7 @@ export function IpodPlayer() {
     setCurrentTime(0);
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
-      setSafeVolume(audioRef.current, 1);
+      setSafeVolume(audioRef.current, volumeRef.current);
     }
   }, [cancelFade, currentIndex, setSafeVolume, tracks.length]);
 
@@ -372,6 +787,10 @@ export function IpodPlayer() {
   const showArtwork =
     Boolean(currentTrack?.artworkUrl) &&
     !(currentTrack && brokenArtworkIds[currentTrack.id]);
+
+  const volumePercent = Math.round(volume * 100);
+  const effectiveVolumePercent = isMuted ? 0 : volumePercent;
+  const isEffectivelyMuted = isMuted || volumePercent === 0;
 
   return (
     <div
@@ -539,22 +958,81 @@ export function IpodPlayer() {
                   </AnimatePresence>
                 </div>
 
-                <div className="mt-2">
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration || 30}
-                    step={0.1}
-                    value={Math.min(currentTime, duration || 30)}
-                    onChange={handleSeek}
-                    aria-label="Seek track position"
-                    className="h-11 -my-3.5 w-full cursor-pointer accent-primary"
-                  />
-                  <div className="mt-1 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
-                    <span>{formatTrackTime(currentTime)}</span>
-                    <span>{formatTrackTime(duration)}</span>
+                {isVolumeBarOpen ? (
+                  <div
+                    data-testid="ipod-volume-bar"
+                    className="mt-2"
+                    onMouseEnter={() => setVolumeBarPin("hover", true)}
+                    onMouseLeave={() => setVolumeBarPin("hover", false)}
+                    onFocus={() => setVolumeBarPin("focus", true)}
+                    onBlur={(e) => {
+                      if (
+                        !e.currentTarget.contains(
+                          e.relatedTarget as Node | null,
+                        )
+                      ) {
+                        setVolumeBarPin("focus", false);
+                      }
+                    }}
+                    onPointerDown={handleVolumeBarPointerDown}
+                    onPointerUp={handleVolumeBarPointerEnd}
+                    onPointerCancel={handleVolumeBarPointerEnd}
+                  >
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={effectiveVolumePercent}
+                      onChange={handleVolumeSliderChange}
+                      aria-label="Volume"
+                      aria-valuetext={
+                        isEffectivelyMuted ? "Muted" : `${volumePercent}%`
+                      }
+                      className="h-11 -my-3.5 w-full cursor-pointer accent-primary"
+                    />
+                    <div className="mt-1 flex items-center justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        {isEffectivelyMuted ? (
+                          <SpeakerSlashIcon
+                            className="size-3"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <SpeakerLowIcon
+                            className="size-3"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>VOL</span>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <span>{isMuted ? "MUTED" : `${volumePercent}%`}</span>
+                        <SpeakerHighIcon
+                          className="size-3"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div data-testid="ipod-seek-bar" className="mt-2">
+                    <input
+                      type="range"
+                      min={0}
+                      max={duration || 30}
+                      step={0.1}
+                      value={Math.min(currentTime, duration || 30)}
+                      onChange={handleSeek}
+                      aria-label="Seek track position"
+                      className="h-11 -my-3.5 w-full cursor-pointer accent-primary"
+                    />
+                    <div className="mt-1 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+                      <span>{formatTrackTime(currentTime)}</span>
+                      <span>{formatTrackTime(duration)}</span>
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -562,16 +1040,30 @@ export function IpodPlayer() {
 
         {/* Tactile Click Wheel */}
         <div className="mt-5 flex justify-center">
-          <div className="relative flex size-48 items-center justify-center rounded-full border border-border/70 bg-secondary/90 shadow-inner">
+          <div
+            ref={wheelRef}
+            data-testid="ipod-click-wheel"
+            onPointerDown={handleWheelPointerDown}
+            onPointerMove={handleWheelPointerMove}
+            onPointerUp={endWheelDrag}
+            onPointerCancel={endWheelDrag}
+            onClickCapture={handleWheelClickCapture}
+            onKeyDown={handleWheelKeyDown}
+            className={cn(
+              "relative flex size-48 touch-none select-none items-center justify-center rounded-full border border-border/70 bg-secondary/90 shadow-inner transition-shadow",
+              !controlsDisabled && "cursor-grab active:cursor-grabbing",
+              isWheelScrubbing && "ring-1 ring-primary/40",
+            )}
+          >
             <button
               type="button"
               onClick={handleToggleMute}
               disabled={controlsDisabled}
-              aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-              aria-pressed={isMuted}
+              aria-label={isEffectivelyMuted ? "Unmute audio" : "Mute audio"}
+              aria-pressed={isEffectivelyMuted}
               className="absolute top-1 left-1/2 flex min-h-11 min-w-11 -translate-x-1/2 items-center justify-center rounded-full text-secondary-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
             >
-              {isMuted ? (
+              {isEffectivelyMuted ? (
                 <SpeakerSlashIcon className="size-4" aria-hidden="true" />
               ) : (
                 <SpeakerHighIcon className="size-4" aria-hidden="true" />
@@ -670,7 +1162,7 @@ export function IpodPlayer() {
           onError={() => {
             cancelFade();
             if (audioRef.current) {
-              setSafeVolume(audioRef.current, 1);
+              setSafeVolume(audioRef.current, volumeRef.current);
             }
             setIsPlaying(false);
           }}
