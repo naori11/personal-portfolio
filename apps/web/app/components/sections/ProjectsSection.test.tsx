@@ -74,4 +74,55 @@ describe("ProjectsSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close gallery" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("leads project tech stacks with Cloud & Infrastructure tags while keeping all badges", () => {
+    render(<ProjectsSection />);
+
+    expect(
+      screen.getByText(/hosted on Azure with Bicep Infrastructure as Code/i),
+    ).toBeInTheDocument();
+
+    const flagshipHeading = screen.getByRole("heading", {
+      level: 3,
+      name: "Cloud Portfolio IaC - JUVAN.TECH",
+    });
+    const flagshipCard = flagshipHeading.closest('[data-slot="card"]');
+    const flagshipBadges = Array.from(
+      flagshipCard?.querySelectorAll('[data-slot="badge"]') ?? [],
+    )
+      .map((el) => el.textContent?.trim())
+      .filter((text) => text !== "LIVE // ACTIVE DEV");
+
+    expect(flagshipBadges).toEqual([
+      "AZURE",
+      "GITHUB ACTIONS",
+      "TURBOREPO",
+      "NEXT.JS",
+      "TAILWIND CSS",
+    ]);
+
+    const maasHeading = screen.getByRole("heading", {
+      level: 3,
+      name: "MaaS (Math-as-a-Service)",
+    });
+    const maasCard = maasHeading.closest('[data-slot="card"]');
+    const maasBadges = Array.from(
+      maasCard?.querySelectorAll('[data-slot="badge"]') ?? [],
+    )
+      .map((el) => el.textContent?.trim())
+      .filter((text) => text !== "PERSONAL SANDBOX");
+
+    expect(maasBadges).toEqual([
+      "AZURE",
+      "TERRAFORM",
+      "KUBERNETES",
+      "DOCKER",
+      "PROMETHEUS",
+      "GRAFANA",
+      "FASTAPI",
+      "POSTGRESQL",
+      "NEXT.JS",
+      "TAILWIND CSS",
+    ]);
+  });
 });

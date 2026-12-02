@@ -82,8 +82,8 @@ const flagshipProject: Project = {
     tone: "emerald",
   },
   description:
-    "My personal portfolio website (this website literally). A Next.js monorepo featuring automated CI/CD. This project serves as a live demo of Infrastructure as Code and CI/CD workflows in a continuous development scenario.",
-  tech: ["NEXT.JS", "TURBOREPO", "AZURE", "GITHUB ACTIONS", "TAILWIND CSS"],
+    "My personal portfolio website (this website literally), hosted on Azure with Bicep Infrastructure as Code and automated CI/CD on a Next.js monorepo. It serves as a live demo of cloud provisioning and continuous delivery workflows.",
+  tech: ["AZURE", "GITHUB ACTIONS", "TURBOREPO", "NEXT.JS", "TAILWIND CSS"],
   github: "https://github.com/naori11/personal-portfolio",
   demo: "https://www.juvan.tech",
   screenshots: [
@@ -115,18 +115,18 @@ const supportingGridProjects: Project[] = [
       tone: "cyan",
     },
     description:
-      "A personal SaaS concept project that I built primarily for studying backend development and system design concepts along with DevOps tools. Definitely not intended for commercial use/deployment, but would be deployed in a dedicated server to demonstrate my cloud infrastructure CI/CD workflows.",
+      "A personal SaaS sandbox I built to practice cloud infrastructure, container orchestration, and observability alongside backend system design. Definitely not intended for commercial use, but structured for dedicated cloud deployment with Terraform, Kubernetes, Prometheus, and Grafana.",
     tech: [
-      "NEXT.JS",
-      "TAILWIND CSS",
-      "FASTAPI",
-      "POSTGRESQL",
-      "DOCKER",
-      "TERRAFORM",
       "AZURE",
+      "TERRAFORM",
       "KUBERNETES",
+      "DOCKER",
       "PROMETHEUS",
       "GRAFANA",
+      "FASTAPI",
+      "POSTGRESQL",
+      "NEXT.JS",
+      "TAILWIND CSS",
     ],
     github: null,
     demo: null,
@@ -157,8 +157,8 @@ const supportingGridProjects: Project[] = [
     id: "kidsync",
     title: "KidSync: Smart RFID Security",
     description:
-      "A student pickup and drop-off verification system with attendance monitoring, SMS notifications, and an IoT-based Physical Turnstile gate. Uses ESP32 microcontrollers and RC522 scanners synced with a Flutter/Supabase backend.",
-    tech: ["FLUTTER", "SUPABASE", "PYTHON", "ESP32"],
+      "A student pickup and drop-off verification system backed by Supabase cloud services, attendance monitoring, SMS notifications, and an IoT-based Physical Turnstile gate. Connects ESP32 microcontrollers and RC522 scanners to a Flutter/Supabase backend.",
+    tech: ["SUPABASE", "PYTHON", "FLUTTER", "ESP32"],
     github: "https://github.com/naori11/KidSync",
     demo: "https://ksync.netlify.app/",
     screenshots: [
@@ -208,7 +208,7 @@ const supportingGridProjects: Project[] = [
     id: "coffeetory",
     title: "Coffeetory POS",
     description:
-      "A point-of-sales and inventory management system built using LAMP stack (pure vanilla PHP yes). Also the first system that I developed for a client-based academic thesis project. Will be improved in the near future probably (???).",
+      "A point-of-sales and inventory management system built using LAMP stack (pure vanilla PHP yes) and deployed on local server infrastructure. Also the first system that I developed for a client-based academic thesis project—will be containerized and modernized in the near future probably (???).",
     tech: ["PHP", "MYSQL", "JAVASCRIPT"],
     github: "https://github.com/naori11/Coffeetory",
     demo: null,
@@ -290,8 +290,8 @@ const supportingGridProjects: Project[] = [
       tone: "amber",
     },
     description:
-      "CLI - based assistant utilizing Google Gemini API and FastAPI to provide real-time pull request feedback. Features Dockerized deployment and GitHub Webhook integration.",
-    tech: ["FASTAPI", "GEMINI API", "PYTHON", "GITHUB API", "DOCKER"],
+      "Dockerized CLI and FastAPI assistant utilizing Google Gemini API and GitHub Webhooks to provide real-time pull request feedback with containerized deployment.",
+    tech: ["DOCKER", "GITHUB API", "FASTAPI", "GEMINI API", "PYTHON"],
     github: "https://github.com/naori11/code-reviewer",
     demo: null,
     screenshots: [],
@@ -481,8 +481,8 @@ export function ProjectsSection() {
             Things I&apos;ve <span className="text-primary italic">Built.</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
-            From hardware-integrated IoT systems to automated deployment
-            pipelines. Real projects solving real problems.
+            From cloud infrastructure and automated deployment pipelines to
+            backend and IoT systems. Real projects solving real problems.
           </p>
         </header>
       </RevealOnScroll>
