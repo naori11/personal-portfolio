@@ -91,6 +91,7 @@ describe("IpodPlayer", () => {
       Reflect.deleteProperty(HTMLMediaElement.prototype, "pause");
     }
 
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -421,5 +422,55 @@ describe("IpodPlayer", () => {
       expect(playMock).toHaveBeenCalledTimes(1);
       expect(audio.volume).toBeCloseTo(0.4, 2);
     });
+  });
+
+  it("keeps the LCD volume bar pinned while hovered or focused after pointer release, and closes 2000ms after all pins clear", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ tracks: sampleTracks }),
+      }),
+    );
+
+    render(<IpodPlayer />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+    });
+
+    vi.useFakeTimers();
+
+    fireEvent.click(screen.getByRole("button", { name: "Mute audio" }));
+    const volumeBar = screen.getByTestId("ipod-volume-bar");
+    const volumeSlider = screen.getByRole("slider", { name: "Volume" });
+
+    fireEvent.mouseEnter(volumeBar);
+    fireEvent.focus(volumeSlider);
+    fireEvent.pointerDown(volumeSlider);
+    fireEvent.pointerUp(volumeSlider);
+
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
+
+    fireEvent.mouseLeave(volumeBar);
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
+
+    fireEvent.blur(volumeSlider);
+    act(() => {
+      vi.advanceTimersByTime(1999);
+    });
+    expect(screen.getByTestId("ipod-volume-bar")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.queryByTestId("ipod-volume-bar")).not.toBeInTheDocument();
+    expect(screen.getByTestId("ipod-seek-bar")).toBeInTheDocument();
   });
 });

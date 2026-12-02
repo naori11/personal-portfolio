@@ -93,7 +93,12 @@ export function IpodPlayer() {
   const lastNonZeroVolumeRef = useRef(1);
   const isMutedRef = useRef(false);
   const volumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isVolumeBarPinnedRef = useRef(false);
+  const volumeBarPinsRef = useRef({
+    hover: false,
+    focus: false,
+    pointer: false,
+    wheelDrag: false,
+  });
 
   const currentTrack = tracks[currentIndex] ?? null;
 
@@ -126,14 +131,31 @@ export function IpodPlayer() {
     }
   }, []);
 
+  const isVolumeBarPinned = useCallback(() => {
+    const pins = volumeBarPinsRef.current;
+    return pins.hover || pins.focus || pins.pointer || pins.wheelDrag;
+  }, []);
+
   const scheduleVolumeBarClose = useCallback(() => {
     clearVolumeTimer();
-    if (isVolumeBarPinnedRef.current) return;
+    if (isVolumeBarPinned()) return;
     volumeTimerRef.current = setTimeout(() => {
       volumeTimerRef.current = null;
       setIsVolumeBarOpen(false);
     }, VOLUME_BAR_TIMEOUT_MS);
-  }, [clearVolumeTimer]);
+  }, [clearVolumeTimer, isVolumeBarPinned]);
+
+  const setVolumeBarPin = useCallback(
+    (source: "hover" | "focus" | "pointer" | "wheelDrag", pinned: boolean) => {
+      volumeBarPinsRef.current[source] = pinned;
+      if (isVolumeBarPinned()) {
+        clearVolumeTimer();
+        return;
+      }
+      scheduleVolumeBarClose();
+    },
+    [clearVolumeTimer, isVolumeBarPinned, scheduleVolumeBarClose],
+  );
 
   const openVolumeBar = useCallback(() => {
     setIsVolumeBarOpen(true);
@@ -211,6 +233,14 @@ export function IpodPlayer() {
 
     async function loadTracks() {
       cancelFade();
+      volumeBarPinsRef.current = {
+        hover: false,
+        focus: false,
+        pointer: false,
+        wheelDrag: false,
+      };
+      clearVolumeTimer();
+      setIsVolumeBarOpen(false);
       shouldPlayOnTrackChangeRef.current = false;
       pendingIndexRef.current = 0;
       if (audioRef.current) {
@@ -251,7 +281,7 @@ export function IpodPlayer() {
       active = false;
       controller.abort();
     };
-  }, [cancelFade, fetchNonce, setSafeVolume]);
+  }, [cancelFade, clearVolumeTimer, fetchNonce, setSafeVolume]);
 
   useEffect(() => {
     isMutedRef.current = isMuted;
@@ -626,40 +656,21 @@ export function IpodPlayer() {
                   <div
                     data-testid="ipod-volume-bar"
                     className="mt-2"
-                    onMouseEnter={() => {
-                      isVolumeBarPinnedRef.current = true;
-                      clearVolumeTimer();
-                    }}
-                    onMouseLeave={() => {
-                      isVolumeBarPinnedRef.current = false;
-                      scheduleVolumeBarClose();
-                    }}
-                    onFocus={() => {
-                      isVolumeBarPinnedRef.current = true;
-                      clearVolumeTimer();
-                    }}
+                    onMouseEnter={() => setVolumeBarPin("hover", true)}
+                    onMouseLeave={() => setVolumeBarPin("hover", false)}
+                    onFocus={() => setVolumeBarPin("focus", true)}
                     onBlur={(e) => {
                       if (
                         !e.currentTarget.contains(
                           e.relatedTarget as Node | null,
                         )
                       ) {
-                        isVolumeBarPinnedRef.current = false;
-                        scheduleVolumeBarClose();
+                        setVolumeBarPin("focus", false);
                       }
                     }}
-                    onPointerDown={() => {
-                      isVolumeBarPinnedRef.current = true;
-                      clearVolumeTimer();
-                    }}
-                    onPointerUp={() => {
-                      isVolumeBarPinnedRef.current = false;
-                      scheduleVolumeBarClose();
-                    }}
-                    onPointerCancel={() => {
-                      isVolumeBarPinnedRef.current = false;
-                      scheduleVolumeBarClose();
-                    }}
+                    onPointerDown={() => setVolumeBarPin("pointer", true)}
+                    onPointerUp={() => setVolumeBarPin("pointer", false)}
+                    onPointerCancel={() => setVolumeBarPin("pointer", false)}
                   >
                     <input
                       type="range"
@@ -693,9 +704,7 @@ export function IpodPlayer() {
                       </span>
                       <span className="flex items-center gap-1">
                         <span>
-                          {isMuted
-                            ? "MUTED"
-                            : `${Math.round(volume * 100)}%`}
+                          {isMuted ? "MUTED" : `${Math.round(volume * 100)}%`}
                         </span>
                         <SpeakerHighIcon
                           className="size-3"
