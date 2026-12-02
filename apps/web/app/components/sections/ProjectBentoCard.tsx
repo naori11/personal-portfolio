@@ -1,0 +1,336 @@
+"use client";
+
+import {
+  ArrowSquareOutIcon,
+  ArrowUpRightIcon,
+  BookOpenTextIcon,
+  GithubLogoIcon,
+  ImagesIcon,
+  LockIcon,
+} from "@phosphor-icons/react";
+import { cn } from "cn";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { TechBadge } from "../../../components/TechBadge";
+import { RevealOnScroll } from "../../../components/motion/RevealOnScroll";
+import { featuredProject } from "../home/home-content";
+import {
+  STATUS_BADGE_CLASSES,
+  type Project,
+  type ProjectStatusBadgeData,
+} from "./projects-data";
+
+/**
+ * Renders the project lifecycle status pill with WCAG AA tone styling.
+ */
+export function ProjectStatusBadge({
+  badge,
+}: {
+  badge: ProjectStatusBadgeData;
+}) {
+  return (
+    <Badge
+      variant="outline"
+      className={cn(
+        "h-auto rounded-sm px-2 py-0.5 font-mono text-xs uppercase tracking-wider",
+        STATUS_BADGE_CLASSES[badge.tone],
+      )}
+    >
+      {badge.text}
+    </Badge>
+  );
+}
+
+/**
+ * Renders the wrapped list of brand-icon TechBadge pills for a project stack.
+ */
+export function ProjectTechBadges({
+  tech,
+  className,
+}: {
+  tech: string[];
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      {tech.map((item) => (
+        <TechBadge key={item} tech={item} variant="secondary" />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Renders primary Case Study trigger alongside repository, demo, and screenshot actions.
+ */
+export function ProjectActions({
+  project,
+  onOpenCaseStudy,
+  onOpenGallery,
+}: {
+  project: Project;
+  onOpenCaseStudy: (projectId: string) => void;
+  onOpenGallery: (projectId: string) => void;
+}) {
+  return (
+    <>
+      <Button
+        type="button"
+        variant="default"
+        size="sm"
+        onClick={() => onOpenCaseStudy(project.id)}
+        className="min-h-11 px-3 font-mono text-xs uppercase tracking-wider"
+      >
+        <BookOpenTextIcon className="size-4" aria-hidden="true" />
+        Case Study
+      </Button>
+
+      {project.github ? (
+        <a
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider text-tertiary hover:text-tertiary",
+          )}
+        >
+          <GithubLogoIcon className="size-4" aria-hidden="true" />
+          GitHub
+        </a>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled
+          className="min-h-11 px-3 font-mono text-xs uppercase tracking-wider disabled:opacity-75"
+        >
+          <LockIcon className="size-4" aria-hidden="true" />
+          Private sandbox
+        </Button>
+      )}
+
+      {project.demo && (
+        <a
+          href={project.demo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "min-h-11 px-3 font-mono text-xs uppercase tracking-wider text-primary hover:text-primary",
+          )}
+        >
+          <ArrowSquareOutIcon className="size-4" aria-hidden="true" />
+          Live Demo
+        </a>
+      )}
+
+      {project.screenshots.length > 0 && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => onOpenGallery(project.id)}
+          className="min-h-11 px-3 font-mono text-xs uppercase tracking-wider"
+        >
+          <ImagesIcon className="size-4" aria-hidden="true" />
+          Screenshots
+        </Button>
+      )}
+    </>
+  );
+}
+
+function ProjectCaseStudyPeek({
+  project,
+  onOpenCaseStudy,
+}: {
+  project: Project;
+  onOpenCaseStudy: (projectId: string) => void;
+}) {
+  return (
+    <div className="bento-peek">
+      <div className="bento-peek-inner">
+        <button
+          type="button"
+          onClick={() => onOpenCaseStudy(project.id)}
+          className="flex min-h-11 w-full cursor-pointer flex-col gap-2.5 border-t border-border/80 bg-muted/40 px-(--card-spacing) py-3.5 text-left transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        >
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
+              Case study peek
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
+              Open 5-part case study
+              <ArrowUpRightIcon
+                className="size-3.5 shrink-0"
+                aria-hidden="true"
+              />
+            </span>
+          </div>
+
+          <div
+            className={cn(
+              "grid w-full grid-cols-1 gap-2.5",
+              project.isFlagship && "sm:grid-cols-2 sm:gap-4",
+            )}
+          >
+            <div className="min-w-0">
+              <span className="block font-mono text-xs uppercase tracking-wider text-foreground">
+                Problem
+              </span>
+              <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                {project.caseStudy.problem}
+              </p>
+            </div>
+            <div className="min-w-0">
+              <span className="block font-mono text-xs uppercase tracking-wider text-foreground">
+                Results
+              </span>
+              <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                {project.caseStudy.results}
+              </p>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FlagshipTileContent({ project }: { project: Project }) {
+  return (
+    <div className="grid flex-1 grid-cols-1 xl:grid-cols-[minmax(0,1.25fr)_auto_minmax(0,1fr)]">
+      <div className="flex flex-col gap-5 p-(--card-spacing)">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span className="block font-mono text-xs uppercase tracking-widest text-tertiary">
+              {project.category}
+            </span>
+            <h3 className="mt-2 font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
+              {project.title}
+            </h3>
+          </div>
+          {project.statusBadge && (
+            <ProjectStatusBadge badge={project.statusBadge} />
+          )}
+        </div>
+
+        <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+
+        <ProjectTechBadges tech={project.tech} className="mt-auto" />
+      </div>
+
+      <Separator className="xl:hidden" />
+      <Separator orientation="vertical" className="hidden xl:block" />
+
+      <div className="flex flex-col justify-center p-(--card-spacing)">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+          Delivery path
+        </p>
+        <ol
+          aria-label="Cloud Portfolio deployment flow"
+          className="mt-4 space-y-4"
+        >
+          {featuredProject.pipeline.map((step, index) => (
+            <li key={step.label} className="border-l-2 border-border pl-4">
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-mono text-xs tabular-nums text-tertiary">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="font-heading text-sm font-semibold text-foreground">
+                  {step.label}
+                </span>
+              </div>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {step.detail}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+interface ProjectBentoCardProps {
+  project: Project;
+  delay?: number;
+  onOpenCaseStudy: (projectId: string) => void;
+  onOpenGallery: (projectId: string) => void;
+}
+
+/**
+ * Stationary bento grid project card with hover/focus-revealed Case Study peek.
+ */
+export function ProjectBentoCard({
+  project,
+  delay = 0,
+  onOpenCaseStudy,
+  onOpenGallery,
+}: ProjectBentoCardProps) {
+  return (
+    <RevealOnScroll
+      delay={delay}
+      className={cn("bento-tile h-full", project.bentoSpanClass)}
+    >
+      <Card className="flex h-full flex-col gap-0 rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/45 focus-within:border-primary/45 [--card-spacing:--spacing(6)]">
+        {project.isFlagship ? (
+          <FlagshipTileContent project={project} />
+        ) : (
+          <>
+            <CardHeader className="pt-(--card-spacing) pb-4">
+              <div className="space-y-2">
+                <span className="block font-mono text-xs uppercase tracking-widest text-tertiary">
+                  {project.category}
+                </span>
+                <CardTitle>
+                  <h3 className="font-heading text-2xl font-bold text-foreground">
+                    {project.title}
+                  </h3>
+                </CardTitle>
+              </div>
+              {project.statusBadge && (
+                <CardAction>
+                  <ProjectStatusBadge badge={project.statusBadge} />
+                </CardAction>
+              )}
+            </CardHeader>
+
+            <CardContent className="flex flex-1 flex-col gap-5 pb-(--card-spacing)">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {project.description}
+              </p>
+              <ProjectTechBadges tech={project.tech} className="mt-auto" />
+            </CardContent>
+          </>
+        )}
+
+        <ProjectCaseStudyPeek
+          project={project}
+          onOpenCaseStudy={onOpenCaseStudy}
+        />
+
+        <CardFooter className="mt-auto flex flex-wrap items-center gap-2 border-border">
+          <ProjectActions
+            project={project}
+            onOpenCaseStudy={onOpenCaseStudy}
+            onOpenGallery={onOpenGallery}
+          />
+        </CardFooter>
+      </Card>
+    </RevealOnScroll>
+  );
+}

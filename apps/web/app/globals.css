@@ -199,3 +199,38 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Bento card hover/focus-within Case Study peek */
+.bento-peek {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.bento-peek-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-peek {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1) 0ms,
+      opacity 160ms ease 0ms;
+  }
+
+  .bento-tile:hover .bento-peek,
+  .bento-tile:focus-within .bento-peek {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 60ms, 60ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-peek {
+    transition: none;
+  }
+}
