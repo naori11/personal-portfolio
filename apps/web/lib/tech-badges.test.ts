@@ -53,12 +53,22 @@ const ALL_PORTFOLIO_TECHNOLOGIES = [
 ] as const;
 
 describe("skillCategories", () => {
-  it("defines the four semantic skill categories with non-empty unique skills", () => {
+  it("defines the four semantic skill categories with Cloud & DevOps led by cloud platforms", () => {
     expect(skillCategories.map((category) => category.label)).toEqual([
       "Cloud & DevOps",
       "Backend & Data",
       "Languages & Frameworks",
       "Hardware & IoT",
+    ]);
+
+    expect(skillCategories[0]?.skills).toEqual([
+      "AZURE",
+      "GOOGLE CLOUD",
+      "TERRAFORM",
+      "DOCKER",
+      "GITHUB ACTIONS",
+      "LINUX",
+      "NETWORKING",
     ]);
 
     const allSkills = skillCategories.flatMap((category) => category.skills);

@@ -26,13 +26,20 @@ describe("AboutSection", () => {
     expect(heading).toHaveClass("md:text-8xl", "uppercase");
   });
 
-  it("preserves 2027 timeline entry, green highlights, and Que sera sera verbatim", () => {
+  it("preserves 2027 timeline entry, green highlights, Que sera sera verbatim, and Cloud-first bio", () => {
     render(<AboutSection />);
 
     expect(screen.getByText("Upcoming Role")).toBeInTheDocument();
     expect(screen.getByText("STARTING 2027")).toHaveClass("text-tertiary");
     expect(screen.getByText("I AM EMPLOYED NEXT YEAR")).toBeInTheDocument();
     expect(screen.getByText("Details soon!")).toBeInTheDocument();
+
+    expect(
+      screen.getByText(/led me to focus on cloud engineering/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Alongside my upcoming 2027 role/i),
+    ).toBeInTheDocument();
 
     expect(screen.getByText("Mobile & Internet Technologies")).toHaveClass(
       "text-tertiary",

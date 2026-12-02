@@ -91,7 +91,7 @@ const experienceEntries: readonly ExperienceEntry[] = [
     period: "JUN 2026 - AUG 2026",
     organization: "GENWATT ENERGY SOLUTIONS",
     description:
-      "Migrating OCPP API services and compute instances from Azure to GCP. Hardening GCP Compute instances with strict firewall rules and reverse proxies, while automating staging and production deployments via GitHub Actions CI/CD pipelines.",
+      "Led the cloud migration of OCPP API services and compute instances from Azure to GCP. Hardened GCP Compute instances with strict firewall rules and reverse proxies, while automating staging and production deployments via GitHub Actions CI/CD pipelines.",
     isPrimaryMilestone: true,
   },
   {
@@ -168,17 +168,16 @@ export function AboutSection() {
               Fairview with a degree in BSIT-MI, based in Caloocan City,
               Philippines. As a kid, I had a habit of taking apart household
               electronics to see how they work, though I didn&apos;t exactly
-              repair any of it. Luckily, taking apart software and cloud
-              infrastructure is way easier to repair, which led me to pursue
-              backend development and DevOps.
+              repair any of it. Luckily, taking apart cloud infrastructure and
+              software systems is way easier to repair, which led me to focus on
+              cloud engineering, supported by DevOps and backend development.
             </p>
             <p>
-              My main focus is building systems that are fast, reliable, and
-              secure. Right now, I&apos;m looking for entry-level opportunities
-              in DevOps, Cloud Engineering, or Backend Development. If your team
-              is building scalable infrastructure, or just needs someone who
-              loves figuring out how complex systems fit together, I&apos;d love
-              to connect!
+              My main focus is building cloud environments that are fast,
+              reliable, and secure. Alongside my upcoming 2027 role, I&apos;m
+              always glad to connect with teams and engineers building scalable
+              infrastructure—or anyone who enjoys figuring out how complex
+              systems fit together!
             </p>
           </div>
         </header>
