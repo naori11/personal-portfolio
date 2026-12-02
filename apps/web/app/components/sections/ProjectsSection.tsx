@@ -68,10 +68,10 @@ interface Project {
 
 const STATUS_BADGE_CLASSES: Record<StatusTone, string> = {
   emerald:
-    "border-emerald-700/30 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300",
-  cyan: "border-cyan-700/30 bg-cyan-500/10 text-cyan-800 dark:border-cyan-400/30 dark:bg-cyan-500/15 dark:text-cyan-300",
+    "border-emerald-700/35 bg-emerald-500/12 text-emerald-900 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300",
+  cyan: "border-cyan-700/35 bg-cyan-500/12 text-cyan-900 dark:border-cyan-400/30 dark:bg-cyan-500/15 dark:text-cyan-300",
   amber:
-    "border-amber-700/30 bg-amber-500/10 text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300",
+    "border-amber-700/35 bg-amber-500/12 text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300",
 };
 
 const flagshipProject: Project = {

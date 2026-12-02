@@ -60,6 +60,19 @@ describe("ProjectsSection", () => {
       "aria-hidden",
       "true",
     );
+
+    expect(screen.getByText("LIVE // ACTIVE DEV")).toHaveClass(
+      "text-emerald-900",
+      "dark:text-emerald-300",
+    );
+    expect(screen.getByText("PERSONAL SANDBOX")).toHaveClass(
+      "text-cyan-900",
+      "dark:text-cyan-300",
+    );
+    expect(screen.getByText("In Progress")).toHaveClass(
+      "text-amber-900",
+      "dark:text-amber-300",
+    );
   });
 
   it("opens and closes the accessible screenshot gallery dialog", () => {

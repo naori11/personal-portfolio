@@ -803,7 +803,7 @@ export function IpodPlayer() {
       </p>
 
       {/* Portfolio-tinted iPod Classic Chassis */}
-      <div className="rounded-[28px] border border-border/70 bg-card p-4 shadow-xl shadow-black/20 ring-1 ring-inset ring-foreground/5 dark:shadow-black/45">
+      <div className="rounded-[28px] border border-border/70 bg-card p-4 shadow-lg shadow-black/10 ring-1 ring-inset ring-foreground/5 dark:shadow-xl dark:shadow-black/45">
         {/* Recessed LCD Screen */}
         <div className="rounded-xl border border-border/60 bg-background p-3 shadow-inner">
           <div className="flex items-center justify-between border-b border-border/40 pb-1.5 font-mono text-[10px] uppercase tracking-wider">

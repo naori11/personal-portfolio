@@ -109,6 +109,15 @@ describe("ContactSection", () => {
     expect(messageTextarea).toHaveAttribute("name", "message");
     expect(messageTextarea).toBeRequired();
 
+    for (const control of [
+      nameInput,
+      emailInput,
+      subjectInput,
+      messageTextarea,
+    ]) {
+      expect(control).toHaveClass("bg-background", "dark:bg-input/30");
+    }
+
     expect(container.querySelector('[aria-live="polite"]')).toBeInTheDocument();
   });
 
