@@ -388,4 +388,38 @@ describe("IpodPlayer", () => {
       expect(audio.volume).toBe(1);
     });
   });
+
+  it("flashes the LCD volume bar on mute toggle, adjusts volume via the LCD slider, and respects that volume during play fades", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ tracks: sampleTracks }),
+      }),
+    );
+
+    const { container } = render(<IpodPlayer />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+    });
+
+    const audio = container.querySelector("audio")!;
+
+    fireEvent.click(screen.getByRole("button", { name: "Mute audio" }));
+    const volumeSlider = screen.getByRole("slider", { name: "Volume" });
+    expect(volumeSlider).toHaveValue("0");
+    expect(screen.getByText("MUTED")).toBeInTheDocument();
+
+    fireEvent.change(volumeSlider, { target: { value: "40" } });
+    expect(audio.muted).toBe(false);
+    expect(audio.volume).toBeCloseTo(0.4, 2);
+    expect(screen.getByText("40%")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Play track" }));
+    await waitFor(() => {
+      expect(playMock).toHaveBeenCalledTimes(1);
+      expect(audio.volume).toBeCloseTo(0.4, 2);
+    });
+  });
 });

@@ -10,12 +10,14 @@ import {
   SkipBackIcon,
   SkipForwardIcon,
   SpeakerHighIcon,
+  SpeakerLowIcon,
   SpeakerSlashIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "cn";
 import { easings } from "../../../lib/motion";
+import { VOLUME_BAR_TIMEOUT_MS, clampVolume } from "./ipod-wheel";
 
 const FADE_OUT_MS = 160;
 const FADE_IN_MS = 220;
@@ -84,6 +86,14 @@ export function IpodPlayer() {
     Record<string, boolean>
   >({});
   const [fetchNonce, setFetchNonce] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [isVolumeBarOpen, setIsVolumeBarOpen] = useState(false);
+
+  const volumeRef = useRef(1);
+  const lastNonZeroVolumeRef = useRef(1);
+  const isMutedRef = useRef(false);
+  const volumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isVolumeBarPinnedRef = useRef(false);
 
   const currentTrack = tracks[currentIndex] ?? null;
 
@@ -108,6 +118,31 @@ export function IpodPlayer() {
     },
     [],
   );
+
+  const clearVolumeTimer = useCallback(() => {
+    if (volumeTimerRef.current !== null) {
+      clearTimeout(volumeTimerRef.current);
+      volumeTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleVolumeBarClose = useCallback(() => {
+    clearVolumeTimer();
+    if (isVolumeBarPinnedRef.current) return;
+    volumeTimerRef.current = setTimeout(() => {
+      volumeTimerRef.current = null;
+      setIsVolumeBarOpen(false);
+    }, VOLUME_BAR_TIMEOUT_MS);
+  }, [clearVolumeTimer]);
+
+  const openVolumeBar = useCallback(() => {
+    setIsVolumeBarOpen(true);
+    scheduleVolumeBarClose();
+  }, [scheduleVolumeBarClose]);
+
+  useEffect(() => {
+    return () => clearVolumeTimer();
+  }, [clearVolumeTimer]);
 
   const fadeAudioVolume = useCallback(
     (
@@ -179,7 +214,7 @@ export function IpodPlayer() {
       shouldPlayOnTrackChangeRef.current = false;
       pendingIndexRef.current = 0;
       if (audioRef.current) {
-        setSafeVolume(audioRef.current, 1);
+        setSafeVolume(audioRef.current, volumeRef.current);
       }
       setStatus("loading");
       try {
@@ -219,6 +254,7 @@ export function IpodPlayer() {
   }, [cancelFade, fetchNonce, setSafeVolume]);
 
   useEffect(() => {
+    isMutedRef.current = isMuted;
     const audio = audioRef.current;
     if (!audio) return;
     audio.muted = isMuted;
@@ -228,10 +264,10 @@ export function IpodPlayer() {
     (audio: HTMLAudioElement, options?: { fadeIn?: boolean }) => {
       const requestId = ++playRequestIdRef.current;
       if (options?.fadeIn) {
-        fadeAudioVolume(audio, 0, 1, FADE_IN_MS);
+        fadeAudioVolume(audio, 0, volumeRef.current, FADE_IN_MS);
       } else {
         cancelFade();
-        setSafeVolume(audio, 1);
+        setSafeVolume(audio, volumeRef.current);
       }
 
       const playPromise = audio.play();
@@ -240,7 +276,7 @@ export function IpodPlayer() {
           if (playRequestIdRef.current !== requestId) return;
           if (err instanceof DOMException && err.name === "AbortError") return;
           cancelFade();
-          setSafeVolume(audio, 1);
+          setSafeVolume(audio, volumeRef.current);
           setIsPlaying(false);
         });
       }
@@ -272,7 +308,7 @@ export function IpodPlayer() {
       shouldPlayOnTrackChangeRef.current = false;
       playRequestIdRef.current += 1;
       audio.pause();
-      setSafeVolume(audio, 1);
+      setSafeVolume(audio, volumeRef.current);
       setIsPlaying(false);
       return;
     }
@@ -315,9 +351,56 @@ export function IpodPlayer() {
     [cancelFade, fadeAudioVolume, isPlaying, status, tracks.length],
   );
 
+  const applyVolume = useCallback(
+    (nextVolume: number) => {
+      const clamped = clampVolume(nextVolume);
+      cancelFade();
+      volumeRef.current = clamped;
+      if (clamped > 0) {
+        lastNonZeroVolumeRef.current = clamped;
+      }
+      setVolume(clamped);
+
+      if (audioRef.current) {
+        setSafeVolume(audioRef.current, clamped);
+      }
+
+      if (clamped > 0 && isMutedRef.current) {
+        isMutedRef.current = false;
+        setIsMuted(false);
+      }
+
+      openVolumeBar();
+    },
+    [cancelFade, openVolumeBar, setSafeVolume],
+  );
+
   const handleToggleMute = useCallback(() => {
-    setIsMuted((prev) => !prev);
-  }, []);
+    if (status !== "ready" || !currentTrack) return;
+
+    if (isMutedRef.current || volumeRef.current === 0) {
+      isMutedRef.current = false;
+      setIsMuted(false);
+      if (volumeRef.current === 0) {
+        applyVolume(lastNonZeroVolumeRef.current || 1);
+      } else {
+        openVolumeBar();
+      }
+      return;
+    }
+
+    isMutedRef.current = true;
+    setIsMuted(true);
+    openVolumeBar();
+  }, [applyVolume, currentTrack, openVolumeBar, status]);
+
+  const handleVolumeSliderChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const nextPercent = Number(event.target.value);
+      applyVolume(nextPercent / 100);
+    },
+    [applyVolume],
+  );
 
   const handleSeek = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -351,7 +434,7 @@ export function IpodPlayer() {
     setCurrentTime(0);
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
-      setSafeVolume(audioRef.current, 1);
+      setSafeVolume(audioRef.current, volumeRef.current);
     }
   }, [cancelFade, currentIndex, setSafeVolume, tracks.length]);
 
@@ -539,22 +622,106 @@ export function IpodPlayer() {
                   </AnimatePresence>
                 </div>
 
-                <div className="mt-2">
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration || 30}
-                    step={0.1}
-                    value={Math.min(currentTime, duration || 30)}
-                    onChange={handleSeek}
-                    aria-label="Seek track position"
-                    className="h-11 -my-3.5 w-full cursor-pointer accent-primary"
-                  />
-                  <div className="mt-1 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
-                    <span>{formatTrackTime(currentTime)}</span>
-                    <span>{formatTrackTime(duration)}</span>
+                {isVolumeBarOpen ? (
+                  <div
+                    data-testid="ipod-volume-bar"
+                    className="mt-2"
+                    onMouseEnter={() => {
+                      isVolumeBarPinnedRef.current = true;
+                      clearVolumeTimer();
+                    }}
+                    onMouseLeave={() => {
+                      isVolumeBarPinnedRef.current = false;
+                      scheduleVolumeBarClose();
+                    }}
+                    onFocus={() => {
+                      isVolumeBarPinnedRef.current = true;
+                      clearVolumeTimer();
+                    }}
+                    onBlur={(e) => {
+                      if (
+                        !e.currentTarget.contains(
+                          e.relatedTarget as Node | null,
+                        )
+                      ) {
+                        isVolumeBarPinnedRef.current = false;
+                        scheduleVolumeBarClose();
+                      }
+                    }}
+                    onPointerDown={() => {
+                      isVolumeBarPinnedRef.current = true;
+                      clearVolumeTimer();
+                    }}
+                    onPointerUp={() => {
+                      isVolumeBarPinnedRef.current = false;
+                      scheduleVolumeBarClose();
+                    }}
+                    onPointerCancel={() => {
+                      isVolumeBarPinnedRef.current = false;
+                      scheduleVolumeBarClose();
+                    }}
+                  >
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={isMuted ? 0 : Math.round(volume * 100)}
+                      onChange={handleVolumeSliderChange}
+                      aria-label="Volume"
+                      aria-valuetext={
+                        isMuted || Math.round(volume * 100) === 0
+                          ? "Muted"
+                          : `${Math.round(volume * 100)}%`
+                      }
+                      className="h-11 -my-3.5 w-full cursor-pointer accent-primary"
+                    />
+                    <div className="mt-1 flex items-center justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        {isMuted || Math.round(volume * 100) === 0 ? (
+                          <SpeakerSlashIcon
+                            className="size-3"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <SpeakerLowIcon
+                            className="size-3"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>VOL</span>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <span>
+                          {isMuted
+                            ? "MUTED"
+                            : `${Math.round(volume * 100)}%`}
+                        </span>
+                        <SpeakerHighIcon
+                          className="size-3"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div data-testid="ipod-seek-bar" className="mt-2">
+                    <input
+                      type="range"
+                      min={0}
+                      max={duration || 30}
+                      step={0.1}
+                      value={Math.min(currentTime, duration || 30)}
+                      onChange={handleSeek}
+                      aria-label="Seek track position"
+                      className="h-11 -my-3.5 w-full cursor-pointer accent-primary"
+                    />
+                    <div className="mt-1 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+                      <span>{formatTrackTime(currentTime)}</span>
+                      <span>{formatTrackTime(duration)}</span>
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -670,7 +837,7 @@ export function IpodPlayer() {
           onError={() => {
             cancelFade();
             if (audioRef.current) {
-              setSafeVolume(audioRef.current, 1);
+              setSafeVolume(audioRef.current, volumeRef.current);
             }
             setIsPlaying(false);
           }}
