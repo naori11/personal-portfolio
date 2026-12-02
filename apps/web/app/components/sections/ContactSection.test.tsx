@@ -63,7 +63,9 @@ describe("ContactSection", () => {
     });
     expect(emailLink).toHaveAttribute("href", "mailto:juvanpaulo1@gmail.com");
 
-    expect(screen.getByText("Caloocan City, PH // Remote")).toBeInTheDocument();
+    expect(
+      screen.getByText("Caloocan City, Metro Manila, PH"),
+    ).toBeInTheDocument();
 
     const githubLink = screen.getByRole("link", { name: /github/i });
     expect(githubLink).toHaveAttribute("href", "https://github.com/naori11");
