@@ -29,7 +29,7 @@ export function Footer() {
         <div className="text-xs sm:text-sm font-bold text-foreground font-heading text-center md:text-left">
           <span className="text-primary">JUVAN.TECH</span>{" "}
           <span className="text-muted-foreground font-normal">{"//"}</span>{" "}
-          DevOps &amp; Cloud Engineer
+          Cloud &amp; Infrastructure Engineer
         </div>
 
         {/* Center-Right: Social Links */}
