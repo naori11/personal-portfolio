@@ -196,7 +196,7 @@ export function AboutSection() {
         {/* Experience & Background Card */}
         <RevealOnScroll className="lg:col-span-7">
           <HoverLiftCard className="h-full">
-            <Card className="h-full min-w-0 rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
+            <Card className="h-full min-w-0 rounded-lg border border-border/70 bg-card shadow-sm shadow-black/5 dark:border-border/30 dark:shadow-lg dark:shadow-black/20 ring-0 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]">
               <CardHeader>
                 <CardTitle>
                   <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
@@ -257,7 +257,7 @@ export function AboutSection() {
           {/* Technical Skills Card */}
           <RevealOnScroll delay={0.06}>
             <HoverLiftCard>
-              <Card className="rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+              <Card className="rounded-lg border border-border/70 bg-card shadow-sm shadow-black/5 dark:border-border/30 dark:shadow-lg dark:shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
                 <CardHeader>
                   <CardTitle>
                     <h3 className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-foreground">
@@ -309,7 +309,7 @@ export function AboutSection() {
           {/* Certifications Card */}
           <RevealOnScroll delay={0.12}>
             <HoverLiftCard>
-              <Card className="rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+              <Card className="rounded-lg border border-border/70 bg-card shadow-sm shadow-black/5 dark:border-border/30 dark:shadow-lg dark:shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
                 <CardHeader>
                   <CardTitle>
                     <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
@@ -356,7 +356,7 @@ export function AboutSection() {
           {/* Closing Quote Card */}
           <RevealOnScroll delay={0.18} className="flex-1">
             <HoverLiftCard className="h-full">
-              <Card className="relative flex h-full min-h-[180px] min-w-0 flex-col justify-center overflow-hidden rounded-lg border border-border/30 bg-card shadow-lg shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
+              <Card className="relative flex h-full min-h-[180px] min-w-0 flex-col justify-center overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm shadow-black/5 dark:border-border/30 dark:shadow-lg dark:shadow-black/20 ring-0 [--card-spacing:--spacing(6)]">
                 <CardContent className="relative z-10">
                   <div className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-tertiary">
                     <span
@@ -382,7 +382,7 @@ export function AboutSection() {
       {/* Full-Width Education & Honors Anchor */}
       <RevealOnScroll delay={0.08} className="mt-6">
         <HoverLiftCard>
-          <Card className="min-w-0 rounded-lg border border-border/25 bg-muted/50 py-0 shadow-inner ring-0 dark:bg-[#080e1d]">
+          <Card className="min-w-0 rounded-lg border border-border/60 bg-secondary/80 py-0 shadow-inner ring-0 dark:border-border/25 dark:bg-[#080e1d]">
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_auto_minmax(0,1.5fr)]">
               {/* Degree & University */}
               <div className="flex items-start gap-4 p-6 sm:p-8">

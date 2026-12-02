@@ -142,7 +142,7 @@ export function ContactSection() {
                         placeholder="John Doe"
                         required
                         disabled={pending}
-                        className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                        className="min-h-11 h-11 rounded-md border-input bg-background text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-input/30"
                       />
                     </Field>
 
@@ -162,7 +162,7 @@ export function ContactSection() {
                         placeholder="name@company.com"
                         required
                         disabled={pending}
-                        className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                        className="min-h-11 h-11 rounded-md border-input bg-background text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-input/30"
                       />
                     </Field>
                   </div>
@@ -181,7 +181,7 @@ export function ContactSection() {
                       placeholder="Cloud / Infrastructure Inquiry"
                       required
                       disabled={pending}
-                      className="min-h-11 h-11 rounded-md border-input text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring"
+                      className="min-h-11 h-11 rounded-md border-input bg-background text-sm md:text-sm placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-input/30"
                     />
                   </Field>
 
@@ -199,7 +199,7 @@ export function ContactSection() {
                       placeholder="Share project scope, infrastructure topics, or collaboration details…"
                       required
                       disabled={pending}
-                      className="min-h-24 rounded-md border-input text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring"
+                      className="min-h-24 rounded-md border-input bg-background text-sm md:text-sm resize-y placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-input/30"
                     />
                   </Field>
                 </FieldGroup>

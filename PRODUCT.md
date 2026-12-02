@@ -42,7 +42,7 @@ The portfolio itself functions as a live Infrastructure-as-Code and delivery art
 
 - **Identity & Contact:** `JUVAN.TECH` — Juvan Emanuel Paulo (`juvanpaulo1@gmail.com`, Caloocan City, PH // Remote; GitHub `https://github.com/naori11`, LinkedIn `https://www.linkedin.com/in/juvan-emanuel-paulo/`).
 - **Voice:** Direct, credible, engineering-grounded tone suited for hiring teams and project clients; no sarcastic filler, unfinished placeholder notes, or fabricated operational claims.
-- **Binding Visual Constraints (confirmed from `REVAMP_PLAN.md`):** Preserve the purple/violet hue family (`#cfbdff` dark / `#775798` light) and deep navy dark ground (`#0b1326`), keeping surfaces neutral and accent use restrained.
+- **Binding Visual Constraints:** Preserve the purple/violet hue family (`#cfbdff` dark / `#5c34b0` light), deep navy dark ground (`#0b1326`), and architectural paper/cool-slate light surfaces (`#f9fafb` / `#edf0f6`), keeping surfaces neutral and accent use restrained.
 
 ## Evidence on Hand
 

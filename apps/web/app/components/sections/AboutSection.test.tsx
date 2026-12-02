@@ -129,6 +129,18 @@ describe("AboutSection", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: "Certifications" }),
     ).toHaveClass("text-xl");
+
+    const educationHeading = screen.getByRole("heading", {
+      level: 3,
+      name: "B.S. in Information Technology",
+    });
+    const educationCard = educationHeading.closest('[data-slot="card"]');
+    expect(educationCard).toHaveClass("bg-secondary/80", "dark:bg-[#080e1d]");
+
+    const experienceCard = screen
+      .getByRole("heading", { level: 3, name: "Experience & Background" })
+      .closest('[data-slot="card"]');
+    expect(experienceCard).toHaveClass("shadow-sm", "dark:shadow-lg");
   });
 
   it("renders the iPod media player region alongside the biography header", () => {
