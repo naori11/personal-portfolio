@@ -63,37 +63,37 @@
 
 :root.light {
   color-scheme: light;
-  --background: oklch(98.21% 0.0069 304.2); /* #faf8fd */
-  --foreground: oklch(26.08% 0.0271 304.1); /* #27212f */
-  --card: oklch(100% 0 0); /* #ffffff (crisp contrast vs #faf8fd canvas) */
-  --card-foreground: oklch(26.08% 0.0271 304.1); /* #27212f */
-  --popover: oklch(100% 0 0); /* #ffffff */
-  --popover-foreground: oklch(26.08% 0.0271 304.1); /* #27212f */
-  --primary: oklch(51.74% 0.1052 305.7); /* #775798 (preserved) */
-  --primary-foreground: oklch(100% 0 0); /* #ffffff (5.83:1 on --primary) */
+  --background: oklch(98.5% 0.002 265); /* #f9fafb */
+  --foreground: oklch(18% 0.038 265); /* #091122 */
+  --card: oklch(
+    95.5% 0.008 265
+  ); /* #edf0f6 (recessed slate card vs #f9fafb paper) */
+  --card-foreground: oklch(18% 0.038 265); /* #091122 */
+  --popover: oklch(96.8% 0.006 265); /* #f2f4f9 */
+  --popover-foreground: oklch(18% 0.038 265); /* #091122 */
+  --primary: oklch(45% 0.185 292); /* #5c34b0 */
+  --primary-foreground: oklch(100% 0 0); /* #ffffff (8.16:1 on --primary) */
   --primary-hover: oklch(
-    44.5% 0.108 305.7
-  ); /* #634582 (7.8:1 with #ffffff; fixes 1.38:1 bug) */
-  --secondary: oklch(95.28% 0.0143 308.3); /* #f2edf7 */
+    39% 0.195 292
+  ); /* #4e19a1 (10.62:1 with --primary-foreground) */
+  --secondary: oklch(91.8% 0.013 265); /* #e0e4ed */
   --secondary-foreground: oklch(
-    34% 0.028 308
-  ); /* #3b3244 (10.3:1 on --secondary) */
-  --muted: oklch(95.28% 0.0143 308.3); /* #f2edf7 */
+    24% 0.035 265
+  ); /* #171f30 (12.93:1 on --secondary) */
+  --muted: oklch(91.8% 0.013 265); /* #e0e4ed */
   --muted-foreground: oklch(
-    46% 0.026 309
-  ); /* #5d5464 (>= 6.3:1 on #faf8fd & #ffffff) */
-  --accent: oklch(92.04% 0.0218 309.6); /* #e9e1f0 */
-  --accent-foreground: oklch(26.08% 0.0271 304.1); /* #27212f */
-  --destructive: oklch(54.16% 0.1466 15.6); /* #b44352 */
-  --border: oklch(87.12% 0.0209 311.1); /* #d9d1df */
-  --input: oklch(
-    82% 0.022 311.1
-  ); /* #c9bfd1 (clearer light-mode input border) */
-  --ring: oklch(51.74% 0.1052 305.7); /* #775798 */
+    43% 0.026 265
+  ); /* #49505f (>= 7.09:1 on #edf0f6 & #f9fafb) */
+  --accent: oklch(88.5% 0.022 285); /* #d7d7e8 */
+  --accent-foreground: oklch(18% 0.038 265); /* #091122 */
+  --destructive: oklch(51.5% 0.16 22); /* #b1353b */
+  --border: oklch(84.5% 0.015 265); /* #c7ccd6 (borders only) */
+  --input: oklch(60% 0.024 265); /* #79808f (3.47:1 on --card) */
+  --ring: oklch(45% 0.185 292); /* #5c34b0 */
   --tertiary: oklch(
-    47.5% 0.084 184.2
-  ); /* #1a6b62 (>= 5.3:1 on #f2edf7 and #faf8fd) */
-  --accent-gold: #8a6500; /* Magna Cum Laude icon only */
+    46.5% 0.081 184
+  ); /* #05685e (>= 5.24:1 on #e0e4ed, #edf0f6 & #f9fafb) */
+  --accent-gold: #7c5e13; /* Magna Cum Laude icon only (5.31:1 on #edf0f6) */
   --radius: 0.5rem;
 }
 
