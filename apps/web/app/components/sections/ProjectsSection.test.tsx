@@ -158,6 +158,7 @@ describe("ProjectsSection", () => {
   it("renders all 5 projects inside a unified 12-column bento grid with expected spans", () => {
     const { container } = render(<ProjectsSection />);
 
+    expect(container.querySelectorAll(".lg\\:grid-cols-12")).toHaveLength(1);
     const bentoGrid = container.querySelector(".lg\\:grid-cols-12");
     expect(bentoGrid).not.toBeNull();
     if (!bentoGrid) return;
@@ -270,6 +271,14 @@ describe("ProjectsSection", () => {
     });
 
     expect(screenshotsTab).toHaveAttribute("aria-selected", "true");
+    expect(within(dialog).getByText("1 / 4")).toBeInTheDocument();
+
+    const thumbnailTwo = within(dialog).getByRole("button", {
+      name: "View screenshot 2",
+    });
+    fireEvent.click(thumbnailTwo);
+    expect(within(dialog).getByText("2 / 4")).toBeInTheDocument();
+    expect(thumbnailTwo).toHaveAttribute("aria-current", "true");
 
     fireEvent.click(caseStudyTab);
     expect(caseStudyTab).toHaveAttribute("aria-selected", "true");
@@ -277,6 +286,13 @@ describe("ProjectsSection", () => {
 
     fireEvent.click(screenshotsTab);
     expect(screenshotsTab).toHaveAttribute("aria-selected", "true");
+    expect(
+      within(dialog).getByRole("region", { name: undefined }),
+    ).toHaveAttribute("data-slot", "carousel");
+    expect(within(dialog).getByText("2 / 4")).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "View screenshot 2" }),
+    ).toHaveAttribute("aria-current", "true");
 
     fireEvent.click(screen.getByRole("button", { name: "Close gallery" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

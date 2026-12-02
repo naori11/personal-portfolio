@@ -5,9 +5,14 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import {
   ArrowSquareOutIcon,
   BookOpenTextIcon,
+  CheckCircleIcon,
   GithubLogoIcon,
+  GraphIcon,
   ImagesIcon,
+  LightbulbIcon,
   LockIcon,
+  ShieldWarningIcon,
+  WarningCircleIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -46,14 +51,19 @@ interface ProjectCaseStudyDialogProps {
 }
 
 const CASE_STUDY_SECTIONS = [
-  { key: "problem", title: "Problem" },
-  { key: "solution", title: "Solution" },
-  { key: "architecture", title: "Architecture" },
-  { key: "challenges", title: "Challenges encountered" },
-  { key: "results", title: "Results" },
+  { key: "problem", title: "Problem", Icon: WarningCircleIcon },
+  { key: "solution", title: "Solution", Icon: LightbulbIcon },
+  { key: "architecture", title: "Architecture", Icon: GraphIcon },
+  {
+    key: "challenges",
+    title: "Challenges encountered",
+    Icon: ShieldWarningIcon,
+  },
+  { key: "results", title: "Results", Icon: CheckCircleIcon },
 ] as const satisfies ReadonlyArray<{
   key: keyof ProjectCaseStudy;
   title: string;
+  Icon: typeof WarningCircleIcon;
 }>;
 
 function ProjectCaseStudyDialogBody({
@@ -81,6 +91,7 @@ function ProjectCaseStudyDialogBody({
       setSelectedImage(carouselApi.selectedScrollSnap());
     };
 
+    syncSelected();
     carouselApi.on("select", syncSelected);
     carouselApi.on("reInit", syncSelected);
 
@@ -100,7 +111,8 @@ function ProjectCaseStudyDialogBody({
       effectiveTab !== "screenshots" ||
       event.defaultPrevented ||
       (event.target instanceof Element &&
-        event.target.closest('[data-slot="carousel"]'))
+        (event.target.closest('[data-slot="carousel"]') ||
+          event.target.closest('[role="tablist"]')))
     ) {
       return;
     }
@@ -235,16 +247,22 @@ function ProjectCaseStudyDialogBody({
 
           <Separator />
 
-          <ScrollArea className="max-h-[54vh] pr-3">
-            <div className="space-y-3 pb-1">
-              {CASE_STUDY_SECTIONS.map(({ key, title }) => (
+          <ScrollArea className="pr-3 [&_[data-slot=scroll-area-viewport]]:max-h-[54vh] [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
+            <div className="space-y-5 pb-1">
+              {CASE_STUDY_SECTIONS.map(({ key, title, Icon }) => (
                 <section
                   key={key}
-                  className="rounded-md border border-border bg-background/60 p-4"
+                  className="border-l-2 border-primary/40 py-1 pl-4"
                 >
-                  <h4 className="font-heading text-sm font-semibold text-foreground">
-                    {title}
-                  </h4>
+                  <div className="flex items-center gap-2">
+                    <Icon
+                      className="size-4 shrink-0 text-tertiary"
+                      aria-hidden="true"
+                    />
+                    <h4 className="font-heading text-sm font-semibold text-foreground">
+                      {title}
+                    </h4>
+                  </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                     {project.caseStudy[key]}
                   </p>
@@ -260,7 +278,7 @@ function ProjectCaseStudyDialogBody({
               key={project.id}
               setApi={setCarouselApi}
               opts={{
-                startIndex: 0,
+                startIndex: selectedImage,
                 loop: project.screenshots.length > 1,
               }}
               className="w-full"

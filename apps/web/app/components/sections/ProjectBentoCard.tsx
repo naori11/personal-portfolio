@@ -160,12 +160,13 @@ function ProjectCaseStudyPeek({
 }) {
   return (
     <div className="bento-peek">
-      <div className="bento-peek-inner">
-        <button
-          type="button"
-          onClick={() => onOpenCaseStudy(project.id)}
-          className="flex min-h-11 w-full cursor-pointer flex-col gap-2.5 border-t border-border/80 bg-muted/40 px-(--card-spacing) py-3.5 text-left transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-        >
+      <button
+        type="button"
+        onClick={() => onOpenCaseStudy(project.id)}
+        aria-label={`Open 5-part case study for ${project.title}`}
+        className="flex min-h-11 w-full cursor-pointer flex-col border-t border-primary/35 bg-popover px-(--card-spacing) py-3.5 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
+        <div aria-hidden="true" className="flex w-full flex-col gap-2.5">
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
               Case study peek
@@ -202,8 +203,8 @@ function ProjectCaseStudyPeek({
               </p>
             </div>
           </div>
-        </button>
-      </div>
+        </div>
+      </button>
     </div>
   );
 }
@@ -287,41 +288,43 @@ export function ProjectBentoCard({
       className={cn("bento-tile h-full", project.bentoSpanClass)}
     >
       <Card className="flex h-full flex-col gap-0 rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/45 focus-within:border-primary/45 [--card-spacing:--spacing(6)]">
-        {project.isFlagship ? (
-          <FlagshipTileContent project={project} />
-        ) : (
-          <>
-            <CardHeader className="pt-(--card-spacing) pb-4">
-              <div className="space-y-2">
-                <span className="block font-mono text-xs uppercase tracking-widest text-tertiary">
-                  {project.category}
-                </span>
-                <CardTitle>
-                  <h3 className="font-heading text-2xl font-bold text-foreground">
-                    {project.title}
-                  </h3>
-                </CardTitle>
-              </div>
-              {project.statusBadge && (
-                <CardAction>
-                  <ProjectStatusBadge badge={project.statusBadge} />
-                </CardAction>
-              )}
-            </CardHeader>
+        <div className="relative flex flex-1 flex-col overflow-hidden">
+          {project.isFlagship ? (
+            <FlagshipTileContent project={project} />
+          ) : (
+            <>
+              <CardHeader className="pt-(--card-spacing) pb-4">
+                <div className="space-y-2">
+                  <span className="block font-mono text-xs uppercase tracking-widest text-tertiary">
+                    {project.category}
+                  </span>
+                  <CardTitle>
+                    <h3 className="font-heading text-2xl font-bold text-foreground">
+                      {project.title}
+                    </h3>
+                  </CardTitle>
+                </div>
+                {project.statusBadge && (
+                  <CardAction>
+                    <ProjectStatusBadge badge={project.statusBadge} />
+                  </CardAction>
+                )}
+              </CardHeader>
 
-            <CardContent className="flex flex-1 flex-col gap-5 pb-(--card-spacing)">
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {project.description}
-              </p>
-              <ProjectTechBadges tech={project.tech} className="mt-auto" />
-            </CardContent>
-          </>
-        )}
+              <CardContent className="flex flex-1 flex-col gap-5 pb-(--card-spacing)">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {project.description}
+                </p>
+                <ProjectTechBadges tech={project.tech} className="mt-auto" />
+              </CardContent>
+            </>
+          )}
 
-        <ProjectCaseStudyPeek
-          project={project}
-          onOpenCaseStudy={onOpenCaseStudy}
-        />
+          <ProjectCaseStudyPeek
+            project={project}
+            onOpenCaseStudy={onOpenCaseStudy}
+          />
+        </div>
 
         <CardFooter className="mt-auto flex flex-wrap items-center gap-2 border-border">
           <ProjectActions

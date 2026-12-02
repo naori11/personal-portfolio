@@ -200,37 +200,38 @@ body {
   }
 }
 
-/* Bento card hover/focus-within Case Study peek */
+/* Dynamic Bento Case Study Peek */
 .bento-peek {
-  display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.bento-peek-inner {
-  overflow: hidden;
-  min-height: 0;
+  display: block;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .bento-peek {
-    grid-template-rows: 0fr;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
     opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    background-color: var(--popover);
     transition:
-      grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1) 0ms,
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1) 0ms,
       opacity 160ms ease 0ms;
   }
 
   .bento-tile:hover .bento-peek,
   .bento-tile:focus-within .bento-peek {
-    grid-template-rows: 1fr;
     opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
     transition-delay: 60ms, 60ms;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bento-peek {
+    transform: none;
     transition: none;
   }
 }
