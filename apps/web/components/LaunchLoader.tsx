@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from "framer-motion";
 import { XIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { easings } from "../lib/motion";
@@ -25,6 +30,36 @@ const STEP_PROGRESS: Record<BootStep, number> = {
   3: 1,
 };
 
+const curtainVariants: Variants = {
+  initial: { opacity: 1, y: 0 },
+  animate: { opacity: 1, y: 0 },
+  exit: (durationS: number) => ({
+    y: "-100%",
+    opacity: 0.98,
+    transition: {
+      duration: durationS,
+      ease: easings.easeOutExpo,
+    },
+  }),
+};
+
+const cardVariants: Variants = {
+  initial: { opacity: 0, y: 10 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.25, ease: easings.easeOutExpo },
+  },
+  exit: (durationS: number) => ({
+    opacity: 0,
+    y: -16,
+    transition: {
+      duration: Math.min(0.24, durationS),
+      ease: easings.easeOutExpo,
+    },
+  }),
+};
+
 export function LaunchLoader() {
   const shouldReduceMotion = useReducedMotion();
   const [phase, setPhase] = useState<LoaderPhase>("idle");
@@ -33,6 +68,7 @@ export function LaunchLoader() {
     INTRO_EXIT_DURATION_S,
   );
 
+  const hasStartedRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const previousOverflowRef = useRef<string>("");
   const overflowLockedRef = useRef(false);
@@ -70,16 +106,29 @@ export function LaunchLoader() {
 
   useEffect(() => {
     const reduced = Boolean(shouldReduceMotion);
-    if (!shouldShowLaunchLoader(reduced)) {
+    if (reduced) {
+      hasStartedRef.current = false;
       clearPendingIntroFlag();
+      clearScheduledTimers();
+      restoreScroll();
+      setPhase("idle");
       return;
     }
 
+    if (!hasStartedRef.current && !shouldShowLaunchLoader(false)) {
+      clearPendingIntroFlag();
+      setPhase("idle");
+      return;
+    }
+
+    hasStartedRef.current = true;
     markLaunchLoaderSeen();
 
-    previousOverflowRef.current = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    overflowLockedRef.current = true;
+    if (!overflowLockedRef.current) {
+      previousOverflowRef.current = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+      overflowLockedRef.current = true;
+    }
 
     setStep(0);
     setExitDurationS(INTRO_EXIT_DURATION_S);
@@ -138,23 +187,18 @@ export function LaunchLoader() {
   }
 
   return (
-    <AnimatePresence onExitComplete={handleExitComplete}>
+    <AnimatePresence custom={exitDurationS} onExitComplete={handleExitComplete}>
       {phase === "active" && (
         <motion.div
           key="launch-loader"
           role="status"
           aria-live="polite"
           aria-label="Site launch sequence"
-          initial={{ opacity: 1, y: 0 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{
-            y: "-100%",
-            opacity: 0.98,
-            transition: {
-              duration: exitDurationS,
-              ease: easings.easeOutExpo,
-            },
-          }}
+          variants={curtainVariants}
+          custom={exitDurationS}
+          initial="initial"
+          animate="animate"
+          exit="exit"
           onClick={handleBackdropClick}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-background px-4"
         >
@@ -164,20 +208,11 @@ export function LaunchLoader() {
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              transition: { duration: 0.25, ease: easings.easeOutExpo },
-            }}
-            exit={{
-              opacity: 0,
-              y: -16,
-              transition: {
-                duration: Math.min(0.24, exitDurationS),
-                ease: easings.easeOutExpo,
-              },
-            }}
+            variants={cardVariants}
+            custom={exitDurationS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className="relative w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card shadow-lg shadow-black/20"
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-2 sm:px-5">

@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -85,7 +86,7 @@ describe("LaunchLoader", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("skips immediately on Skip button click, Escape key, or backdrop click", () => {
+  it("skips immediately on Skip button click or Escape key", () => {
     const { unmount } = render(<LaunchLoader />);
 
     const skipButton = screen.getByRole("button", {
@@ -136,6 +137,35 @@ describe("LaunchLoader", () => {
     act(() => {
       vi.advanceTimersByTime(300);
     });
+    expect(
+      screen.queryByRole("status", { name: "Site launch sequence" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("completes and unmounts cleanly under React.StrictMode", () => {
+    render(
+      <StrictMode>
+        <LaunchLoader />
+      </StrictMode>,
+    );
+
+    expect(
+      screen.getByRole("status", { name: "Site launch sequence" }),
+    ).toBeInTheDocument();
+    expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe("1");
+    expect(document.documentElement.style.overflow).toBe("hidden");
+
+    act(() => {
+      vi.advanceTimersByTime(INTRO_TIMINGS.readyMs);
+    });
+    expect(screen.getByText(INTRO_BOOT_COPY.readyStatus)).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(
+        INTRO_TIMINGS.exitMs - INTRO_TIMINGS.readyMs + 500,
+      );
+    });
+    expect(document.documentElement.style.overflow).toBe("");
     expect(
       screen.queryByRole("status", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
