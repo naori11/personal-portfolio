@@ -22,6 +22,11 @@ function mockReducedMotion(matches: boolean) {
 }
 
 describe("launch-loader-state", () => {
+  const originalMatchMediaDescriptor = Object.getOwnPropertyDescriptor(
+    window,
+    "matchMedia",
+  );
+
   beforeEach(() => {
     vi.useFakeTimers();
     sessionStorage.clear();
@@ -32,6 +37,11 @@ describe("launch-loader-state", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    if (originalMatchMediaDescriptor) {
+      Object.defineProperty(window, "matchMedia", originalMatchMediaDescriptor);
+    } else {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    }
   });
 
   it("shows loader on a fresh session without reduced motion", () => {
@@ -79,6 +89,8 @@ describe("launch-loader-state", () => {
 
     vi.advanceTimersByTime(INTRO_FAILSAFE_MS);
     expect(document.documentElement.dataset.intro).toBeUndefined();
+    expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe("1");
+    expect(shouldShowLaunchLoader(false)).toBe(false);
   });
 
   it("introInitScript does not set pending flag when reduced motion or seen flag is active", () => {

@@ -16,6 +16,7 @@ vi.mock("framer-motion", async () => {
 import { LaunchLoader } from "./LaunchLoader";
 import {
   INTRO_BOOT_COPY,
+  INTRO_PENDING_VALUE,
   INTRO_STORAGE_KEY,
   INTRO_TIMINGS,
 } from "./launch-loader-state";
@@ -35,18 +36,28 @@ describe("LaunchLoader", () => {
   });
 
   it("plays the 4-beat terminal sequence on first session visit and clears after completion", () => {
+    document.documentElement.dataset.intro = INTRO_PENDING_VALUE;
     render(<LaunchLoader />);
 
     expect(
-      screen.getByRole("status", { name: "Site launch sequence" }),
+      screen.getByRole("region", { name: "Site launch sequence" }),
     ).toBeInTheDocument();
+    const statusLog = screen.getByRole("status");
+    expect(statusLog).toHaveAttribute("aria-live", "polite");
+    expect(statusLog).toHaveAttribute("aria-atomic", "false");
+    expect(statusLog).toContainElement(
+      screen.getByText(INTRO_BOOT_COPY.command),
+    );
+    expect(statusLog).not.toContainElement(
+      screen.getByRole("button", { name: "Skip launch animation" }),
+    );
     expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe("1");
     expect(document.documentElement.style.overflow).toBe("hidden");
-    expect(screen.getByText(INTRO_BOOT_COPY.command)).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(INTRO_TIMINGS.runtimeMs);
     });
+    expect(document.documentElement.dataset.intro).toBeUndefined();
     expect(screen.getByText(INTRO_BOOT_COPY.runtimeCheck)).toBeInTheDocument();
 
     act(() => {
@@ -66,7 +77,7 @@ describe("LaunchLoader", () => {
     });
     expect(document.documentElement.style.overflow).toBe("");
     expect(
-      screen.queryByRole("status", { name: "Site launch sequence" }),
+      screen.queryByRole("region", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
   });
 
@@ -74,7 +85,7 @@ describe("LaunchLoader", () => {
     sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
     const { unmount } = render(<LaunchLoader />);
     expect(
-      screen.queryByRole("status", { name: "Site launch sequence" }),
+      screen.queryByRole("region", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
     unmount();
 
@@ -82,13 +93,16 @@ describe("LaunchLoader", () => {
     mockUseReducedMotion.mockReturnValue(true);
     render(<LaunchLoader />);
     expect(
-      screen.queryByRole("status", { name: "Site launch sequence" }),
+      screen.queryByRole("region", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
   });
 
-  it("skips immediately on Skip button click or Escape key", () => {
+  it("skips immediately on Skip button click or Escape key and ignores repeat triggers during exit", () => {
     const { unmount } = render(<LaunchLoader />);
 
+    const overlay = screen.getByRole("region", {
+      name: "Site launch sequence",
+    });
     const skipButton = screen.getByRole("button", {
       name: "Skip launch animation",
     });
@@ -96,10 +110,17 @@ describe("LaunchLoader", () => {
     fireEvent.click(skipButton);
 
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.click(skipButton);
+    fireEvent.click(overlay);
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    act(() => {
+      vi.advanceTimersByTime(200);
     });
     expect(
-      screen.queryByRole("status", { name: "Site launch sequence" }),
+      screen.queryByRole("region", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
     expect(document.documentElement.style.overflow).toBe("");
     unmount();
@@ -107,7 +128,7 @@ describe("LaunchLoader", () => {
     sessionStorage.clear();
     render(<LaunchLoader />);
     expect(
-      screen.getByRole("status", { name: "Site launch sequence" }),
+      screen.getByRole("region", { name: "Site launch sequence" }),
     ).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
 
@@ -115,7 +136,7 @@ describe("LaunchLoader", () => {
       vi.advanceTimersByTime(300);
     });
     expect(
-      screen.queryByRole("status", { name: "Site launch sequence" }),
+      screen.queryByRole("region", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
     expect(document.documentElement.style.overflow).toBe("");
   });
@@ -126,10 +147,10 @@ describe("LaunchLoader", () => {
     const commandLine = screen.getByText(INTRO_BOOT_COPY.command);
     fireEvent.click(commandLine);
     expect(
-      screen.getByRole("status", { name: "Site launch sequence" }),
+      screen.getByRole("region", { name: "Site launch sequence" }),
     ).toBeInTheDocument();
 
-    const overlay = screen.getByRole("status", {
+    const overlay = screen.getByRole("region", {
       name: "Site launch sequence",
     });
     fireEvent.click(overlay);
@@ -138,7 +159,7 @@ describe("LaunchLoader", () => {
       vi.advanceTimersByTime(300);
     });
     expect(
-      screen.queryByRole("status", { name: "Site launch sequence" }),
+      screen.queryByRole("region", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
   });
 
@@ -150,7 +171,7 @@ describe("LaunchLoader", () => {
     );
 
     expect(
-      screen.getByRole("status", { name: "Site launch sequence" }),
+      screen.getByRole("region", { name: "Site launch sequence" }),
     ).toBeInTheDocument();
     expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe("1");
     expect(document.documentElement.style.overflow).toBe("hidden");
@@ -167,7 +188,7 @@ describe("LaunchLoader", () => {
     });
     expect(document.documentElement.style.overflow).toBe("");
     expect(
-      screen.queryByRole("status", { name: "Site launch sequence" }),
+      screen.queryByRole("region", { name: "Site launch sequence" }),
     ).not.toBeInTheDocument();
   });
 });

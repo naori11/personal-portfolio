@@ -30,12 +30,18 @@ const STEP_PROGRESS: Record<BootStep, number> = {
   3: 1,
 };
 
+const BOOT_CHECKS = [
+  { step: 1, text: INTRO_BOOT_COPY.runtimeCheck },
+  { step: 2, text: INTRO_BOOT_COPY.moduleCheck },
+] as const;
+
 const curtainVariants: Variants = {
   initial: { opacity: 1, y: 0 },
   animate: { opacity: 1, y: 0 },
   exit: (durationS: number) => ({
     y: "-100%",
     opacity: 0.98,
+    pointerEvents: "none",
     transition: {
       duration: durationS,
       ease: easings.easeOutExpo,
@@ -69,6 +75,7 @@ export function LaunchLoader() {
   );
 
   const hasStartedRef = useRef(false);
+  const isExitingRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const previousOverflowRef = useRef<string>("");
   const overflowLockedRef = useRef(false);
@@ -88,6 +95,8 @@ export function LaunchLoader() {
 
   const beginExit = useCallback(
     (durationS: number) => {
+      if (isExitingRef.current) return;
+      isExitingRef.current = true;
       clearScheduledTimers();
       setExitDurationS(durationS);
       setPhase((current) => (current === "active" ? "exiting" : current));
@@ -108,6 +117,7 @@ export function LaunchLoader() {
     const reduced = Boolean(shouldReduceMotion);
     if (reduced) {
       hasStartedRef.current = false;
+      isExitingRef.current = false;
       clearPendingIntroFlag();
       clearScheduledTimers();
       restoreScroll();
@@ -130,6 +140,7 @@ export function LaunchLoader() {
       overflowLockedRef.current = true;
     }
 
+    isExitingRef.current = false;
     setStep(0);
     setExitDurationS(INTRO_EXIT_DURATION_S);
     setPhase("active");
@@ -191,8 +202,7 @@ export function LaunchLoader() {
       {phase === "active" && (
         <motion.div
           key="launch-loader"
-          role="status"
-          aria-live="polite"
+          role="region"
           aria-label="Site launch sequence"
           variants={curtainVariants}
           custom={exitDurationS}
@@ -247,7 +257,12 @@ export function LaunchLoader() {
               </Button>
             </div>
 
-            <div className="min-h-40 space-y-2.5 p-5 font-mono text-xs sm:p-6 sm:text-sm">
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="false"
+              className="min-h-48 space-y-2.5 p-5 font-mono text-xs sm:min-h-52 sm:p-6 sm:text-sm"
+            >
               <p className="text-tertiary">λ ~/juvan.tech</p>
 
               <p className="text-foreground">
@@ -260,28 +275,20 @@ export function LaunchLoader() {
                 )}
               </p>
 
-              {step >= 1 && (
-                <motion.p
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, ease: easings.easeOutExpo }}
-                  className="flex items-center gap-2 text-muted-foreground"
-                >
-                  <span className="text-tertiary">[ok]</span>
-                  <span>{INTRO_BOOT_COPY.runtimeCheck}</span>
-                </motion.p>
-              )}
-
-              {step >= 2 && (
-                <motion.p
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, ease: easings.easeOutExpo }}
-                  className="flex items-center gap-2 text-muted-foreground"
-                >
-                  <span className="text-tertiary">[ok]</span>
-                  <span>{INTRO_BOOT_COPY.moduleCheck}</span>
-                </motion.p>
+              {BOOT_CHECKS.map(
+                (check) =>
+                  step >= check.step && (
+                    <motion.p
+                      key={check.step}
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: easings.easeOutExpo }}
+                      className="flex items-center gap-2 text-muted-foreground"
+                    >
+                      <span className="text-tertiary">[ok]</span>
+                      <span>{check.text}</span>
+                    </motion.p>
+                  ),
               )}
 
               {step >= 3 && (

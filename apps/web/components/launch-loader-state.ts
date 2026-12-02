@@ -19,7 +19,7 @@ export const INTRO_BOOT_COPY = {
   readyStatus: "Session active. Mounting interface...",
 } as const;
 
-export const introInitScript = `(function(){try{var r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)return;if(sessionStorage.getItem("${INTRO_STORAGE_KEY}")==="1")return;document.documentElement.dataset.intro="${INTRO_PENDING_VALUE}";setTimeout(function(){if(document.documentElement.dataset.intro==="${INTRO_PENDING_VALUE}"){delete document.documentElement.dataset.intro;}},${INTRO_FAILSAFE_MS});}catch(e){}})();`;
+export const introInitScript = `(function(){try{var k=${JSON.stringify(INTRO_STORAGE_KEY)};var p=${JSON.stringify(INTRO_PENDING_VALUE)};var r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)return;if(sessionStorage.getItem(k)==="1")return;document.documentElement.dataset.intro=p;setTimeout(function(){if(document.documentElement.dataset.intro===p){delete document.documentElement.dataset.intro;try{sessionStorage.setItem(k,"1");}catch(e){}}},${INTRO_FAILSAFE_MS});}catch(e){}})();`;
 
 export function clearPendingIntroFlag(): void {
   if (typeof document === "undefined") return;
