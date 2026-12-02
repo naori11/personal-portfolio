@@ -225,10 +225,10 @@ export function IpodPlayer() {
     <div
       role="region"
       aria-label="Favorite tracks player"
-      className="mx-auto w-full max-w-[296px] lg:mr-0 lg:ml-auto"
+      className="mx-auto w-full max-w-[296px]"
     >
-      <p className="mb-3 text-center font-mono text-xs uppercase tracking-widest text-tertiary lg:text-left">
-        On Rotation // Favorite Tracks
+      <p className="mb-3 text-center font-mono text-xs uppercase tracking-widest text-tertiary">
+        Songs On-Repeat // Favorite Tracks
       </p>
 
       {/* Portfolio-tinted iPod Classic Chassis */}
