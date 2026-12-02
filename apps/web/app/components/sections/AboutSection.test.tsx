@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("framer-motion", async () => {
   const actual =
@@ -13,7 +13,22 @@ vi.mock("framer-motion", async () => {
 import { AboutSection } from "./AboutSection";
 
 describe("AboutSection", () => {
-  it("renders biography green eyebrow, 96px uppercase heading, and no h1", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ tracks: [] }),
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("renders biography green eyebrow, responsive uppercase heading, and no h1", async () => {
     const { container } = render(<AboutSection />);
 
     expect(container.querySelector("h1")).toBeNull();
@@ -23,7 +38,19 @@ describe("AboutSection", () => {
 
     const heading = screen.getByRole("heading", { level: 2 });
     expect(heading).toHaveTextContent("BUILDING INFRASTRUCTURE THAT WORKS.");
-    expect(heading).toHaveClass("md:text-8xl", "uppercase");
+    expect(heading).toHaveClass(
+      "lg:text-[3.25rem]",
+      "xl:text-[4.25rem]",
+      "uppercase",
+    );
+    expect(heading.closest(".lg\\:col-span-7")).toHaveClass("min-w-0");
+
+    await waitFor(() => {
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        "/api/tracks",
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
+    });
   });
 
   it("preserves 2027 timeline entry, green highlights, Que sera sera verbatim, and Cloud-first bio", () => {
@@ -102,5 +129,16 @@ describe("AboutSection", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: "Certifications" }),
     ).toHaveClass("text-xl");
+  });
+
+  it("renders the iPod media player region alongside the biography header", () => {
+    render(<AboutSection />);
+
+    expect(
+      screen.getByRole("region", { name: "Favorite tracks player" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Songs On-Repeat // Favorite Tracks"),
+    ).toBeInTheDocument();
   });
 });

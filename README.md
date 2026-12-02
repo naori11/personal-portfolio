@@ -121,7 +121,7 @@ Rather than writing brittle snapshot tests for purely static presentation, the t
 
 | Test File                                                                   | Target Module                                  | Description & Scope                                                                               |
 | :-------------------------------------------------------------------------- | :--------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| [`contact.test.js`](apps/api/src/functions/contact.test.js)                 | `apps/api/src/functions/contact.js`            | Tests environment configuration, input validation, Resend email dispatch, and error handling.    |
+| [`contact.test.js`](apps/api/src/functions/contact.test.js)                 | `apps/api/src/functions/contact.js`            | Tests environment configuration, input validation, Resend email dispatch, and error handling.     |
 | [`tech-badges.test.ts`](apps/web/lib/tech-badges.test.ts)                   | `apps/web/lib/tech-badges.ts`                  | Validates badge styling for light & dark modes and ensures unknown technologies fall back safely. |
 | [`page.test.tsx`](apps/web/app/contact/page.test.tsx)                       | `apps/web/app/contact/page.tsx`                | Tests contact form validation, API submission, success state transitions, and error handling.     |
 | [`Navbar.test.tsx`](apps/web/components/Navbar.test.tsx)                    | `apps/web/components/Navbar.tsx`               | Verifies desktop routing links, mobile drawer toggling, and light/dark theme switcher state.      |
@@ -146,33 +146,60 @@ pnpm --filter web test apps/web/lib/tech-badges.test.ts
 
 ## ⚡ Serverless Backend Architecture
 
-The backend email delivery service is built as a zero-cost **Azure Managed Function** inside `apps/api`:
+The backend services run as zero-cost **Azure Managed Functions** inside `apps/api`:
 
-- **Runtime & Model:** Node.js (v20+) using the Azure Functions **v4 programming model**.
-- **Email Service:** [Resend](https://resend.com/) for transactional email handling.
-- **Routing & Proxy:** Integrated directly with Azure Static Web Apps. The frontend calls the relative path `/api/contact`, and Azure SWA automatically proxies the request to the Managed Function without custom CORS configuration.
+- **Runtime & Model:** Node.js (`v22`, matching CI and Azure Functions Core Tools v4) using the Azure Functions **v4 programming model**.
+- **Contact Endpoint (`POST /api/contact`):** Uses [Resend](https://resend.com/) for transactional email delivery (`apps/api/src/functions/contact.js`).
+- **Music Preview Endpoint (`GET /api/tracks`):** Reads `apps/api/src/data/tracks.json` and resolves 30-second `.m4a` previews and album art via Apple's iTunes Lookup/Search API (`apps/api/src/functions/tracks.js`), with a 15-minute in-memory TTL cache.
+- **Routing & Proxy:** Integrated directly with Azure Static Web Apps. The frontend calls relative paths (`/api/contact`, `/api/tracks`), and Azure SWA automatically proxies `/api/*` requests to the Managed Functions without custom CORS configuration.
 - **Zero Idle Cost:** Serverless execution that scales to zero when not handling requests.
 
-### Local Development
+### Local Development & Testing the Music Player
 
-Local settings and environment variables can be placed in `apps/api/local.settings.json`:
+1. **Ensure Node.js 22 is active** (Azure Functions Core Tools v4 does not support Node 24+):
 
-```json
-{
-  "IsEncrypted": false,
-  "Values": {
-    "FUNCTIONS_WORKER_RUNTIME": "node",
-    "AzureWebJobsFeatureFlags": "EnableWorkerIndexing",
-    "RESEND_API_KEY": "your_resend_api_key"
-  }
-}
-```
+   ```bash
+   nvm use 22
+   ```
 
-Run locally:
+2. **Create `apps/api/local.settings.json`** (gitignored; required by `func` to detect the Node.js worker runtime locally):
 
-```bash
-pnpm --filter @repo/api start
-```
+   ```json
+   {
+     "IsEncrypted": false,
+     "Values": {
+       "AzureWebJobsStorage": "",
+       "FUNCTIONS_WORKER_RUNTIME": "node",
+       "RESEND_API_KEY": "your_resend_api_key"
+     }
+   }
+   ```
+
+   _(Note: `RESEND_API_KEY` is only needed if you are testing `/api/contact`; `/api/tracks` works without any API keys.)_
+
+3. **Run via Azure Static Web Apps CLI** (Next.js uses `output: "export"`, so visiting `localhost:3001` alone will `404` on `/api/*` requests — always open the SWA proxy on **`http://localhost:4280`**):
+   - **Production-parity check (static export + Functions):**
+
+     ```bash
+     pnpm --filter web build
+     npx @azure/static-web-apps-cli start apps/web/out --api-location apps/api
+     ```
+
+   - **Live dev server with HMR (two terminals):**
+
+     ```bash
+     # Terminal 1: Next.js dev server
+     pnpm --filter web dev
+
+     # Terminal 2: SWA proxy + Azure Functions host
+     npx @azure/static-web-apps-cli start http://localhost:3001 --api-location apps/api
+     ```
+
+   Open **`http://localhost:4280/#about`** to test the iPod player, Click Wheel controls, and live `/api/tracks` responses.
+
+4. **Customizing the playlist:** Edit `apps/api/src/data/tracks.json` (each entry accepts an `itunesId` or search `query`, plus an optional `note`) and push your changes—no UI or function code edits required.
+
+> Standalone API host only (without SWA proxy): `pnpm --filter @repo/api start` (`http://localhost:7071/api/tracks`).
 
 ---
 
