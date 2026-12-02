@@ -205,4 +205,11 @@ describe(":root.light Architectural Paper & Midnight Ink palette", () => {
     expect(contrastRatio(input, card)).toBeGreaterThanOrEqual(3.0);
     expect(contrastRatio(input, bg)).toBeGreaterThanOrEqual(3.0);
   });
+
+  it("defines the pre-hydration intro cover rule without hiding content permanently", () => {
+    const css = readGlobalsCss();
+    expect(css).toContain('html[data-intro="pending"] body::before');
+    expect(css).toContain("background: var(--background);");
+    expect(css).not.toContain("visibility: hidden");
+  });
 });
