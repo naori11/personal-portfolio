@@ -15,6 +15,7 @@ import { TechBadge } from "../../../components/TechBadge";
 import { HoverLiftCard } from "../../../components/motion/HoverLiftCard";
 import { RevealOnScroll } from "../../../components/motion/RevealOnScroll";
 import { skillCategories } from "../../../lib/tech-badges";
+import { IpodPlayer } from "../about/IpodPlayer";
 
 interface ExperienceEntry {
   id: string;
@@ -149,39 +150,46 @@ export function AboutSection() {
       aria-labelledby="about-heading"
       className="scroll-mt-20 mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20"
     >
-      {/* Narrative Bio */}
-      <RevealOnScroll>
-        <header className="mb-12 max-w-3xl">
-          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-tertiary">
-            About Me // Biography
-          </p>
-          <h2
-            id="about-heading"
-            className="font-heading text-3xl sm:text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none text-foreground"
-          >
-            BUILDING INFRASTRUCTURE <br />
-            <span className="text-primary">THAT WORKS.</span>
-          </h2>
-          <div className="mt-6 max-w-2xl space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
-            <p>
-              I recently graduated Magna Cum Laude from National University -
-              Fairview with a degree in BSIT-MI, based in Caloocan City,
-              Philippines. As a kid, I had a habit of taking apart household
-              electronics to see how they work, though I didn&apos;t exactly
-              repair any of it. Luckily, taking apart cloud infrastructure and
-              software systems is way easier to repair, which led me to focus on
-              cloud engineering, supported by DevOps and backend development.
+      {/* Narrative Bio & Favorite Tracks Player */}
+      <div className="mb-12 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <RevealOnScroll className="min-w-0 lg:col-span-7">
+          <header className="max-w-3xl">
+            <p className="mb-4 font-mono text-xs uppercase tracking-widest text-tertiary">
+              About Me // Biography
             </p>
-            <p>
-              My main focus is building cloud environments that are fast,
-              reliable, and secure. Alongside my upcoming 2027 role, I&apos;m
-              always glad to connect with teams and engineers building scalable
-              infrastructure—or anyone who enjoys figuring out how complex
-              systems fit together!
-            </p>
-          </div>
-        </header>
-      </RevealOnScroll>
+            <h2
+              id="about-heading"
+              className="font-heading text-3xl sm:text-5xl md:text-7xl lg:text-[3.25rem] xl:text-[4.25rem] font-black uppercase tracking-tighter leading-none text-foreground"
+            >
+              BUILDING INFRASTRUCTURE <br />
+              <span className="text-primary">THAT WORKS.</span>
+            </h2>
+            <div className="mt-6 max-w-2xl space-y-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
+              <p>
+                I recently graduated Magna Cum Laude from National University -
+                Fairview with a degree in BSIT-MI, based in Caloocan City,
+                Philippines. As a kid, I had a habit of taking apart household
+                electronics to see how they work, though I didn&apos;t exactly
+                repair any of it. Luckily, taking apart cloud infrastructure and
+                software systems is way easier to repair, which led me to focus
+                on cloud engineering, supported by DevOps and backend
+                development.
+              </p>
+              <p>
+                My main focus is building cloud environments that are fast,
+                reliable, and secure. Alongside my upcoming 2027 role, I&apos;m
+                always glad to connect with teams and engineers building
+                scalable infrastructure—or anyone who enjoys figuring out how
+                complex systems fit together!
+              </p>
+            </div>
+          </header>
+        </RevealOnScroll>
+
+        <RevealOnScroll delay={0.08} className="lg:col-span-5">
+          <IpodPlayer />
+        </RevealOnScroll>
+      </div>
 
       {/* Experience, Skills, Certifications & Philosophy Bento Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
