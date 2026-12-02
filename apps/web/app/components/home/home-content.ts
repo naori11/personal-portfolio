@@ -29,26 +29,26 @@ export interface CapabilityData {
 }
 
 export const heroStack = [
-  "TypeScript",
-  "Node.js",
-  "Docker",
   "Azure",
   "Terraform",
+  "Docker",
+  "TypeScript",
+  "Node.js",
 ] as const;
 
 export const featuredProject: FeaturedProjectData = {
   eyebrow: "Selected infrastructure project",
   title: "Cloud Portfolio IaC",
   summary:
-    "A statically exported Next.js monorepo with an automated build and deployment path to Azure Static Web Apps.",
+    "An Azure-hosted static web platform provisioned with Bicep Infrastructure as Code and automated GitHub Actions delivery on a Next.js monorepo.",
   contribution:
-    "Built the portfolio as a Turborepo workspace, defined the Azure resource in Bicep, and wired GitHub Actions to build and publish the web application.",
+    "Defined the Azure Static Web Apps resource in Bicep, wired GitHub Actions to build and deploy the web application, and organized the codebase as a Turborepo workspace.",
   technologies: [
-    "Next.js",
-    "Turborepo",
-    "GitHub Actions",
     "Azure Bicep",
     "Azure Static Web Apps",
+    "GitHub Actions",
+    "Turborepo",
+    "Next.js",
   ],
   repositoryUrl: "https://github.com/naori11/personal-portfolio",
   projectsHref: "#projects",
@@ -70,17 +70,17 @@ export const featuredProject: FeaturedProjectData = {
 
 export const supportingProjects: readonly SupportingProjectData[] = [
   {
-    category: "Connected system",
+    category: "Connected cloud system",
     title: "KidSync: Smart RFID Security",
     summary:
-      "An RFID verification system connecting ESP32 and RC522 hardware with a Flutter and Supabase application.",
+      "An RFID verification system backed by Supabase cloud services, connecting ESP32 and RC522 hardware with a Flutter client.",
     href: "#projects",
   },
   {
-    category: "Backend application",
+    category: "Server-hosted application",
     title: "Coffeetory POS",
     summary:
-      "A PHP and MySQL inventory system for product tracking and small-retail sales operations.",
+      "A PHP and MySQL inventory and POS system deployed on local LAMP server infrastructure for small-retail operations.",
     href: "#projects",
   },
 ];
@@ -88,26 +88,26 @@ export const supportingProjects: readonly SupportingProjectData[] = [
 export const capabilities: readonly CapabilityData[] = [
   {
     index: "01",
-    title: "Infrastructure & delivery",
+    title: "Cloud & infrastructure",
     description:
-      "Automate repeatable builds, deployments, and cloud provisioning using containers, CI/CD pipelines, and Infrastructure as Code.",
+      "Provision and harden cloud environments, virtual networks, and Infrastructure as Code for repeatable, resilient deployments.",
     evidence:
-      "This portfolio uses GitHub Actions, Azure Bicep, and Azure Static Web Apps as a working delivery example.",
+      "This portfolio provisions Azure Static Web Apps via Bicep alongside production Azure-to-GCP cloud migrations.",
   },
   {
     index: "02",
-    title: "Cloud-native backend",
+    title: "DevOps & delivery automation",
     description:
-      "Build scalable application logic, database integrations, and robust APIs structured to run efficiently in cloud environments.",
+      "Automate containerized builds, CI/CD pipelines, and observability stacks so releases move predictably from commit to production.",
     evidence:
-      "Coffeetory connects inventory and sales workflows through a PHP and MySQL application.",
+      "GitHub Actions, Docker, Terraform, Kubernetes, Prometheus, and Grafana workflows across portfolio and sandbox projects.",
   },
   {
     index: "03",
-    title: "Connected systems & telemetry",
+    title: "Backend & connected systems",
     description:
-      "Integrate physical hardware and telemetry with cloud applications, bridging real-world events and digital databases.",
+      "Build supporting APIs, relational data layers, and hardware integrations structured to run reliably on cloud platforms.",
     evidence:
-      "KidSync combines ESP32 and RC522 hardware with a Flutter and Supabase application.",
+      "KidSync pairs ESP32 hardware with Supabase cloud services, while Coffeetory runs inventory and sales on PHP and MySQL.",
   },
 ];

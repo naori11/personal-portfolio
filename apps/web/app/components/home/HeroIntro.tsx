@@ -32,16 +32,17 @@ export function HeroIntro({ onOpenResume }: HeroIntroProps) {
       >
         <motion.div variants={fadeInUp} className="lg:col-span-7">
           <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-tertiary">
-            Backend engineer / DevOps builder
+            Cloud &amp; Infrastructure Engineer
           </p>
           <h1 className="max-w-4xl font-heading text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-[0.98] tracking-[-0.045em] text-foreground">
-            Backend systems.{" "}
+            Cloud infrastructure.{" "}
             <span className="block text-primary">Reliable delivery.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-            I build backend applications and the delivery workflows that move
-            them from development to production. My work spans integrations,
-            deployment automation, cloud infrastructure, and connected systems.
+            I design and manage cloud environments, Infrastructure as Code, and
+            the automated pipelines that move systems into production. Alongside
+            infrastructure work, I support delivery with DevOps tooling, backend
+            APIs, and connected systems.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

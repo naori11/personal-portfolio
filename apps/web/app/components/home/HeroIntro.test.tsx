@@ -27,11 +27,13 @@ describe("HeroIntro", () => {
       </ThemeProvider>,
     );
 
-    const eyebrow = screen.getByText("Backend engineer / DevOps builder");
+    const eyebrow = screen.getByText("Cloud & Infrastructure Engineer");
     expect(eyebrow).toHaveClass("text-tertiary");
 
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading).toHaveTextContent("Backend systems. Reliable delivery.");
+    expect(heading).toHaveTextContent(
+      "Cloud infrastructure. Reliable delivery.",
+    );
     expect(heading).toHaveClass("xl:text-7xl");
     expect(heading.querySelector("span.block.text-primary")).toHaveTextContent(
       "Reliable delivery.",
