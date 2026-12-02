@@ -13,8 +13,27 @@ import {
   SpeakerSlashIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "cn";
+import { easings } from "../../../lib/motion";
+
+const FADE_OUT_MS = 160;
+const FADE_IN_MS = 220;
+
+const trackSlideVariants = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    x: direction * 14,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+  },
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: direction * -14,
+  }),
+};
 
 export interface TrackItem {
   id: string;
@@ -49,10 +68,14 @@ export function IpodPlayer() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const shouldPlayOnTrackChangeRef = useRef(false);
   const playRequestIdRef = useRef(0);
+  const pendingIndexRef = useRef(0);
+  const fadeFrameRef = useRef<number | null>(null);
+  const fadeSessionRef = useRef(0);
 
   const [status, setStatus] = useState<PlayerStatus>("loading");
   const [tracks, setTracks] = useState<TrackItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [slideDirection, setSlideDirection] = useState<-1 | 1>(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -64,6 +87,84 @@ export function IpodPlayer() {
 
   const currentTrack = tracks[currentIndex] ?? null;
 
+  const cancelFade = useCallback(() => {
+    fadeSessionRef.current += 1;
+    if (
+      fadeFrameRef.current !== null &&
+      typeof cancelAnimationFrame === "function"
+    ) {
+      cancelAnimationFrame(fadeFrameRef.current);
+      fadeFrameRef.current = null;
+    }
+  }, []);
+
+  const setSafeVolume = useCallback(
+    (audio: HTMLAudioElement, value: number) => {
+      try {
+        audio.volume = Math.max(0, Math.min(1, value));
+      } catch {
+        // Ignore read-only volume platforms (e.g. iOS Safari)
+      }
+    },
+    [],
+  );
+
+  const fadeAudioVolume = useCallback(
+    (
+      audio: HTMLAudioElement,
+      from: number,
+      to: number,
+      durationMs: number,
+      onComplete?: () => void,
+    ) => {
+      cancelFade();
+      const sessionId = fadeSessionRef.current;
+      const clampedFrom = Math.max(0, Math.min(1, from));
+      const clampedTo = Math.max(0, Math.min(1, to));
+      setSafeVolume(audio, clampedFrom);
+
+      if (
+        durationMs <= 0 ||
+        Math.abs(clampedTo - clampedFrom) < 0.01 ||
+        typeof requestAnimationFrame !== "function" ||
+        typeof performance === "undefined"
+      ) {
+        setSafeVolume(audio, clampedTo);
+        onComplete?.();
+        return;
+      }
+
+      const startTime = performance.now();
+
+      const step = () => {
+        if (fadeSessionRef.current !== sessionId) return;
+        const progress = Math.min(
+          1,
+          (performance.now() - startTime) / durationMs,
+        );
+        const eased =
+          progress < 0.5
+            ? 2 * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        setSafeVolume(audio, clampedFrom + (clampedTo - clampedFrom) * eased);
+
+        if (progress < 1) {
+          fadeFrameRef.current = requestAnimationFrame(step);
+        } else {
+          fadeFrameRef.current = null;
+          onComplete?.();
+        }
+      };
+
+      fadeFrameRef.current = requestAnimationFrame(step);
+    },
+    [cancelFade, setSafeVolume],
+  );
+
+  useEffect(() => {
+    return () => cancelFade();
+  }, [cancelFade]);
+
   useEffect(() => {
     if (typeof fetch !== "function") {
       setStatus("error");
@@ -74,7 +175,12 @@ export function IpodPlayer() {
     let active = true;
 
     async function loadTracks() {
+      cancelFade();
       shouldPlayOnTrackChangeRef.current = false;
+      pendingIndexRef.current = 0;
+      if (audioRef.current) {
+        setSafeVolume(audioRef.current, 1);
+      }
       setStatus("loading");
       try {
         const response = await fetch("/api/tracks", {
@@ -110,7 +216,7 @@ export function IpodPlayer() {
       active = false;
       controller.abort();
     };
-  }, [fetchNonce]);
+  }, [cancelFade, fetchNonce, setSafeVolume]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -118,54 +224,95 @@ export function IpodPlayer() {
     audio.muted = isMuted;
   }, [isMuted]);
 
-  const playAudioSafely = useCallback((audio: HTMLAudioElement) => {
-    const requestId = ++playRequestIdRef.current;
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch((err: unknown) => {
-        if (playRequestIdRef.current !== requestId) return;
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setIsPlaying(false);
-      });
-    }
-  }, []);
+  const playAudioSafely = useCallback(
+    (audio: HTMLAudioElement, options?: { fadeIn?: boolean }) => {
+      const requestId = ++playRequestIdRef.current;
+      if (options?.fadeIn) {
+        fadeAudioVolume(audio, 0, 1, FADE_IN_MS);
+      } else {
+        cancelFade();
+        setSafeVolume(audio, 1);
+      }
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch((err: unknown) => {
+          if (playRequestIdRef.current !== requestId) return;
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          cancelFade();
+          setSafeVolume(audio, 1);
+          setIsPlaying(false);
+        });
+      }
+    },
+    [cancelFade, fadeAudioVolume, setSafeVolume],
+  );
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentTrack) return;
 
+    pendingIndexRef.current = currentIndex;
     setCurrentTime(0);
     setDuration(currentTrack.durationSec || 30);
 
     if (!shouldPlayOnTrackChangeRef.current) return;
     shouldPlayOnTrackChangeRef.current = false;
 
-    playAudioSafely(audio);
-  }, [currentTrack, playAudioSafely]);
+    playAudioSafely(audio, { fadeIn: true });
+  }, [currentIndex, currentTrack, playAudioSafely]);
 
   const handleTogglePlay = useCallback(() => {
     const audio = audioRef.current;
     if (status !== "ready" || !currentTrack || !audio) return;
 
     if (isPlaying) {
+      cancelFade();
+      pendingIndexRef.current = currentIndex;
       shouldPlayOnTrackChangeRef.current = false;
       playRequestIdRef.current += 1;
       audio.pause();
+      setSafeVolume(audio, 1);
       setIsPlaying(false);
       return;
     }
 
     setIsPlaying(true);
-    playAudioSafely(audio);
-  }, [currentTrack, isPlaying, playAudioSafely, status]);
+    playAudioSafely(audio, { fadeIn: true });
+  }, [
+    cancelFade,
+    currentIndex,
+    currentTrack,
+    isPlaying,
+    playAudioSafely,
+    setSafeVolume,
+    status,
+  ]);
 
   const handleStepTrack = useCallback(
     (delta: -1 | 1) => {
       if (status !== "ready" || tracks.length <= 1) return;
-      shouldPlayOnTrackChangeRef.current = isPlaying;
-      setCurrentIndex((prev) => (prev + delta + tracks.length) % tracks.length);
+
+      const nextIndex =
+        (pendingIndexRef.current + delta + tracks.length) % tracks.length;
+      pendingIndexRef.current = nextIndex;
+      setSlideDirection(delta);
+
+      const audio = audioRef.current;
+      if (!isPlaying || !audio) {
+        cancelFade();
+        shouldPlayOnTrackChangeRef.current = false;
+        setCurrentIndex(nextIndex);
+        return;
+      }
+
+      const currentVolume = Number.isFinite(audio.volume) ? audio.volume : 1;
+      fadeAudioVolume(audio, currentVolume, 0, FADE_OUT_MS, () => {
+        shouldPlayOnTrackChangeRef.current = true;
+        setCurrentIndex(nextIndex);
+      });
     },
-    [isPlaying, status, tracks.length],
+    [cancelFade, fadeAudioVolume, isPlaying, status, tracks.length],
   );
 
   const handleToggleMute = useCallback(() => {
@@ -184,14 +331,18 @@ export function IpodPlayer() {
   );
 
   const handleEnded = useCallback(() => {
+    cancelFade();
     if (tracks.length === 0) {
       setIsPlaying(false);
       return;
     }
 
     if (currentIndex < tracks.length - 1) {
+      const nextIndex = currentIndex + 1;
+      pendingIndexRef.current = nextIndex;
+      setSlideDirection(1);
       shouldPlayOnTrackChangeRef.current = true;
-      setCurrentIndex((prev) => prev + 1);
+      setCurrentIndex(nextIndex);
       return;
     }
 
@@ -200,8 +351,9 @@ export function IpodPlayer() {
     setCurrentTime(0);
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
+      setSafeVolume(audioRef.current, 1);
     }
-  }, [currentIndex, tracks.length]);
+  }, [cancelFade, currentIndex, setSafeVolume, tracks.length]);
 
   const handleRetry = useCallback(() => {
     setFetchNonce((n) => n + 1);
@@ -322,44 +474,69 @@ export function IpodPlayer() {
 
             {status === "ready" && currentTrack && (
               <>
-                <div className="flex items-start gap-3 pt-2.5">
-                  <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border/50 bg-secondary">
-                    {showArtwork ? (
-                      <Image
-                        src={currentTrack.artworkUrl}
-                        alt={`${currentTrack.title} album cover`}
-                        width={56}
-                        height={56}
-                        unoptimized
-                        className="size-full object-cover"
-                        onError={() =>
-                          setBrokenArtworkIds((prev) => ({
-                            ...prev,
-                            [currentTrack.id]: true,
-                          }))
-                        }
-                      />
-                    ) : (
-                      <MusicNotesIcon
-                        className="size-6 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
+                <div className="overflow-hidden">
+                  <AnimatePresence
+                    mode="wait"
+                    initial={false}
+                    custom={slideDirection}
+                  >
+                    <motion.div
+                      key={currentTrack.id}
+                      data-testid="ipod-track-stage"
+                      data-slide-direction={slideDirection}
+                      custom={slideDirection}
+                      variants={
+                        shouldReduceMotion ? undefined : trackSlideVariants
+                      }
+                      initial={shouldReduceMotion ? false : "enter"}
+                      animate="center"
+                      exit={shouldReduceMotion ? undefined : "exit"}
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.2, ease: easings.easeOutExpo }
+                      }
+                      className="flex items-start gap-3 pt-2.5"
+                    >
+                      <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border/50 bg-secondary">
+                        {showArtwork ? (
+                          <Image
+                            src={currentTrack.artworkUrl}
+                            alt={`${currentTrack.title} album cover`}
+                            width={56}
+                            height={56}
+                            unoptimized
+                            className="size-full object-cover"
+                            onError={() =>
+                              setBrokenArtworkIds((prev) => ({
+                                ...prev,
+                                [currentTrack.id]: true,
+                              }))
+                            }
+                          />
+                        ) : (
+                          <MusicNotesIcon
+                            className="size-6 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
 
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-heading text-sm font-bold leading-tight text-foreground">
-                      {currentTrack.title}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {currentTrack.artist}
-                    </p>
-                    {currentTrack.note && (
-                      <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-snug text-tertiary">
-                        {currentTrack.note}
-                      </p>
-                    )}
-                  </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-heading text-sm font-bold leading-tight text-foreground">
+                          {currentTrack.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {currentTrack.artist}
+                        </p>
+                        {currentTrack.note && (
+                          <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-snug text-tertiary">
+                            {currentTrack.note}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
                 <div className="mt-2">
@@ -490,7 +667,13 @@ export function IpodPlayer() {
             }
           }}
           onEnded={handleEnded}
-          onError={() => setIsPlaying(false)}
+          onError={() => {
+            cancelFade();
+            if (audioRef.current) {
+              setSafeVolume(audioRef.current, 1);
+            }
+            setIsPlaying(false);
+          }}
         />
       </div>
     </div>

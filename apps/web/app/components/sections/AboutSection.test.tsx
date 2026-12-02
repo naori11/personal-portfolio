@@ -138,7 +138,7 @@ describe("AboutSection", () => {
       screen.getByRole("region", { name: "Favorite tracks player" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("On Rotation // Favorite Tracks"),
+      screen.getByText("Songs On-Repeat // Favorite Tracks"),
     ).toBeInTheDocument();
   });
 });

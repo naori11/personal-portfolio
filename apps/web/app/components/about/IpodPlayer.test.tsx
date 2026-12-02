@@ -155,12 +155,18 @@ describe("IpodPlayer", () => {
     expect(screen.getByText("NOW PLAYING")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Next track" }));
-    expect(screen.getByText("I'm gonna TOESA")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("I'm gonna TOESA")).toBeInTheDocument();
+    });
     expect(screen.getByText("SOYEON")).toBeInTheDocument();
     expect(
       screen.getByText("No, I'm not actually quitting my job."),
     ).toBeInTheDocument();
     expect(screen.getByText("02 / 02")).toBeInTheDocument();
+    expect(screen.getByTestId("ipod-track-stage")).toHaveAttribute(
+      "data-slide-direction",
+      "1",
+    );
 
     const muteButton = screen.getByRole("button", { name: "Mute audio" });
     fireEvent.click(muteButton);
@@ -171,7 +177,13 @@ describe("IpodPlayer", () => {
     ).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(screen.getByRole("button", { name: "Previous track" }));
-    expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("ipod-track-stage")).toHaveAttribute(
+      "data-slide-direction",
+      "-1",
+    );
 
     fireEvent.click(
       screen.getByRole("button", { name: "Pause current track" }),
@@ -340,5 +352,40 @@ describe("IpodPlayer", () => {
 
     expect(screen.getByText("01 / 01")).toBeInTheDocument();
     expect(playMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("fades audio out before switching playing tracks and fades the next track in", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ tracks: sampleTracks }),
+      }),
+    );
+
+    const { container } = render(<IpodPlayer />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+    });
+
+    const audio = container.querySelector("audio")!;
+
+    fireEvent.click(screen.getByRole("button", { name: "Play track" }));
+    await waitFor(() => {
+      expect(audio.volume).toBe(1);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Next track" }));
+    expect(screen.getByText("Rollercoaster")).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText("I'm gonna TOESA")).toBeInTheDocument();
+      expect(playMock).toHaveBeenCalledTimes(2);
+    });
+
+    await waitFor(() => {
+      expect(audio.volume).toBe(1);
+    });
   });
 });
