@@ -10,11 +10,11 @@ describe("homepage content", () => {
   it("uses the real portfolio project as the flagship", () => {
     expect(featuredProject.title).toBe("Cloud Portfolio IaC");
     expect(featuredProject.technologies).toEqual([
-      "Next.js",
-      "Turborepo",
-      "GitHub Actions",
       "Azure Bicep",
       "Azure Static Web Apps",
+      "GitHub Actions",
+      "Turborepo",
+      "Next.js",
     ]);
     expect(featuredProject.pipeline.map((step) => step.label)).toEqual([
       "Push to main",
@@ -30,6 +30,14 @@ describe("homepage content", () => {
     ]);
   });
 
+  it("prioritizes Cloud & Infrastructure first in capabilities", () => {
+    expect(capabilities.map((item) => item.title)).toEqual([
+      "Cloud & infrastructure",
+      "DevOps & delivery automation",
+      "Backend & connected systems",
+    ]);
+  });
+
   it("does not reintroduce fictional or unsupported content", () => {
     const content = JSON.stringify({
       featuredProject,
@@ -41,13 +49,13 @@ describe("homepage content", () => {
     expect(content).not.toContain("Firebase");
   });
 
-  it("keeps the hero stack concise", () => {
+  it("keeps the hero stack concise with Cloud & Infrastructure tags first", () => {
     expect(heroStack).toEqual([
-      "TypeScript",
-      "Node.js",
-      "Docker",
       "Azure",
       "Terraform",
+      "Docker",
+      "TypeScript",
+      "Node.js",
     ]);
   });
 });

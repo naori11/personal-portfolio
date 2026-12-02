@@ -7,7 +7,9 @@ describe("Footer", () => {
     const { container } = render(<Footer />);
 
     expect(screen.getByText("JUVAN.TECH")).toBeInTheDocument();
-    expect(screen.getByText(/DevOps & Cloud Engineer/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Cloud & Infrastructure Engineer/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Juvan Paulo/)).toBeInTheDocument();
 
     const githubLink = screen.getByRole("link", { name: "GitHub" });

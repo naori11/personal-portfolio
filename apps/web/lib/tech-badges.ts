@@ -60,13 +60,13 @@ export const skillCategories: readonly SkillCategory[] = [
     id: "cloud-devops",
     label: "Cloud & DevOps",
     skills: [
-      "DOCKER",
+      "AZURE",
+      "GOOGLE CLOUD",
       "TERRAFORM",
+      "DOCKER",
+      "GITHUB ACTIONS",
       "LINUX",
       "NETWORKING",
-      "AZURE",
-      "GITHUB ACTIONS",
-      "GOOGLE CLOUD",
     ],
   },
   {

@@ -28,9 +28,9 @@ const jetbrainsMono = JetBrains_Mono({
 const themeInitScript = `(function(){try{var s=localStorage.getItem("theme");var t=s==="light"?"light":"dark";document.documentElement.classList.remove("dark","light");document.documentElement.classList.add(t);}catch(e){}})();`;
 
 export const metadata: Metadata = {
-  title: "JUVAN.TECH | DevOps & Cloud Engineer",
+  title: "JUVAN.TECH | Cloud & Infrastructure Engineer",
   description:
-    "DevOps and Cloud Engineer specializing in infrastructure automation, CI/CD pipelines, and backend systems.",
+    "Cloud & Infrastructure Engineer focused on cloud environments, Infrastructure as Code, CI/CD automation, and supporting backend systems.",
 };
 
 export default function RootLayout({

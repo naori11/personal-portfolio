@@ -13,8 +13,8 @@ import { ContactSection } from "./ContactSection";
 function fillForm({
   name = "Jane Rivera",
   email = "jane@company.com",
-  subject = "Backend / Cloud Role Inquiry",
-  message = "Interested in discussing a backend infrastructure role.",
+  subject = "Cloud / Infrastructure Inquiry",
+  message = "Interested in discussing cloud infrastructure work.",
 } = {}) {
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: name } });
   fireEvent.change(screen.getByLabelText("Email"), {
@@ -45,6 +45,12 @@ describe("ContactSection", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: /get in touch/i }),
     ).toHaveClass("md:text-7xl");
+    expect(
+      screen.getByText(/Want to talk cloud infrastructure/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Cloud / Infrastructure Inquiry"),
+    ).toBeInTheDocument();
     const statusText = screen.getByText("Status: Available");
     expect(statusText).toBeInTheDocument();
     expect(statusText.closest('[data-slot="badge"]')).toHaveClass(
@@ -57,7 +63,9 @@ describe("ContactSection", () => {
     });
     expect(emailLink).toHaveAttribute("href", "mailto:juvanpaulo1@gmail.com");
 
-    expect(screen.getByText("Caloocan City, PH // Remote")).toBeInTheDocument();
+    expect(
+      screen.getByText("Caloocan City, Metro Manila, PH"),
+    ).toBeInTheDocument();
 
     const githubLink = screen.getByRole("link", { name: /github/i });
     expect(githubLink).toHaveAttribute("href", "https://github.com/naori11");
@@ -119,11 +127,11 @@ describe("ContactSection", () => {
     await user.type(screen.getByLabelText("Email"), "jane@company.com");
     await user.type(
       screen.getByLabelText("Subject"),
-      "Backend / Cloud Role Inquiry",
+      "Cloud / Infrastructure Inquiry",
     );
     await user.type(
       screen.getByLabelText("Message"),
-      "Looking to discuss an infrastructure engineer role.",
+      "Looking to discuss an infrastructure engineer collaboration.",
     );
 
     await user.click(screen.getByRole("button", { name: /send message/i }));
@@ -140,10 +148,10 @@ describe("ContactSection", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Jane Rivera");
     expect(screen.getByLabelText("Email")).toHaveValue("jane@company.com");
     expect(screen.getByLabelText("Subject")).toHaveValue(
-      "Backend / Cloud Role Inquiry",
+      "Cloud / Infrastructure Inquiry",
     );
     expect(screen.getByLabelText("Message")).toHaveValue(
-      "Looking to discuss an infrastructure engineer role.",
+      "Looking to discuss an infrastructure engineer collaboration.",
     );
     expect(screen.getByLabelText("Name")).toBeEnabled();
     expect(screen.getByLabelText("Email")).toBeEnabled();
@@ -177,7 +185,7 @@ describe("ContactSection", () => {
 
     expect(screen.getByLabelText("Name")).toHaveValue("Jane Rivera");
     expect(screen.getByLabelText("Message")).toHaveValue(
-      "Interested in discussing a backend infrastructure role.",
+      "Interested in discussing cloud infrastructure work.",
     );
   });
 
@@ -208,8 +216,8 @@ describe("ContactSection", () => {
       body: JSON.stringify({
         name: "Jane Rivera",
         email: "jane@company.com",
-        subject: "Backend / Cloud Role Inquiry",
-        message: "Interested in discussing a backend infrastructure role.",
+        subject: "Cloud / Infrastructure Inquiry",
+        message: "Interested in discussing cloud infrastructure work.",
       }),
     });
 
