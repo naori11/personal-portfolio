@@ -46,6 +46,7 @@ export type ProjectDialogTab = "case-study" | "screenshots";
 interface ProjectCaseStudyDialogProps {
   project: Project | null;
   activeTab: ProjectDialogTab;
+  initialScreenshotIndex?: number;
   onTabChange: (tab: ProjectDialogTab) => void;
   onClose: () => void;
 }
@@ -69,13 +70,22 @@ const CASE_STUDY_SECTIONS = [
 function ProjectCaseStudyDialogBody({
   project,
   activeTab,
+  initialScreenshotIndex = 0,
   onTabChange,
 }: {
   project: Project;
   activeTab: ProjectDialogTab;
+  initialScreenshotIndex?: number;
   onTabChange: (tab: ProjectDialogTab) => void;
 }) {
-  const [selectedImage, setSelectedImage] = useState(0);
+  const safeInitialIndex =
+    project.screenshots.length > 0
+      ? Math.min(
+          Math.max(initialScreenshotIndex, 0),
+          project.screenshots.length - 1,
+        )
+      : 0;
+  const [selectedImage, setSelectedImage] = useState(safeInitialIndex);
   const [carouselApi, setCarouselApi] = useState<CarouselApi>();
 
   const hasScreenshots = project.screenshots.length > 0;
@@ -377,6 +387,7 @@ function ProjectCaseStudyDialogBody({
 export function ProjectCaseStudyDialog({
   project,
   activeTab,
+  initialScreenshotIndex = 0,
   onTabChange,
   onClose,
 }: ProjectCaseStudyDialogProps) {
@@ -392,6 +403,7 @@ export function ProjectCaseStudyDialog({
           key={project.id}
           project={project}
           activeTab={activeTab}
+          initialScreenshotIndex={initialScreenshotIndex}
           onTabChange={onTabChange}
         />
       )}

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { useCallback, useEffect, useState, type FocusEvent } from "react";
 import {
   ArrowSquareOutIcon,
   ArrowUpRightIcon,
@@ -9,6 +11,8 @@ import {
   LockIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -22,12 +26,18 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { TechBadge } from "../../../components/TechBadge";
 import { RevealOnScroll } from "../../../components/motion/RevealOnScroll";
+import { easings } from "../../../lib/motion";
 import { featuredProject } from "../home/home-content";
 import {
   STATUS_BADGE_CLASSES,
   type Project,
   type ProjectStatusBadgeData,
 } from "./projects-data";
+
+export const HOVER_SLIDE_INTERVAL_MS = 2500;
+
+const PEEK_BUTTON_CLASS =
+  "flex min-h-11 w-full cursor-pointer flex-col gap-2 border-t border-primary/35 bg-popover px-(--card-spacing) py-3 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
 /**
  * Renders the project lifecycle status pill with WCAG AA tone styling.
@@ -79,7 +89,7 @@ export function ProjectActions({
 }: {
   project: Project;
   onOpenCaseStudy: (projectId: string) => void;
-  onOpenGallery: (projectId: string) => void;
+  onOpenGallery: (projectId: string, initialIndex?: number) => void;
 }) {
   return (
     <>
@@ -151,58 +161,135 @@ export function ProjectActions({
   );
 }
 
-function ProjectCaseStudyPeek({
+function ProjectScreenshotPeek({
   project,
+  isActive,
+  activeIndex,
+  onAdvanceSlide,
+  onOpenGallery,
   onOpenCaseStudy,
 }: {
   project: Project;
+  isActive: boolean;
+  activeIndex: number;
+  onAdvanceSlide: () => void;
+  onOpenGallery: (projectId: string, initialIndex?: number) => void;
   onOpenCaseStudy: (projectId: string) => void;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+  const screenshotCount = project.screenshots.length;
+
+  useEffect(() => {
+    if (!isActive || screenshotCount <= 1 || shouldReduceMotion) {
+      return;
+    }
+
+    const intervalId = window.setInterval(
+      onAdvanceSlide,
+      HOVER_SLIDE_INTERVAL_MS,
+    );
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [isActive, screenshotCount, shouldReduceMotion, onAdvanceSlide]);
+
+  const displayedIndex =
+    isActive && screenshotCount > 0 ? activeIndex % screenshotCount : 0;
+  const activeShot = project.screenshots[displayedIndex];
+
+  if (!activeShot) {
+    return (
+      <div className="bento-peek">
+        <button
+          type="button"
+          onClick={() => onOpenCaseStudy(project.id)}
+          aria-label={`Open 5-part case study for ${project.title}`}
+          className={PEEK_BUTTON_CLASS}
+        >
+          <div aria-hidden="true" className="flex w-full flex-col gap-2">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
+                Screenshots pending
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
+                Open 5-part case study
+                <ArrowUpRightIcon
+                  className="size-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+              </span>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Preview screenshots are pending. Open the case study for
+              architecture and build details.
+            </p>
+          </div>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="bento-peek">
       <button
         type="button"
-        onClick={() => onOpenCaseStudy(project.id)}
-        aria-label={`Open 5-part case study for ${project.title}`}
-        className="flex min-h-11 w-full cursor-pointer flex-col border-t border-primary/35 bg-popover px-(--card-spacing) py-3.5 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        onClick={() => onOpenGallery(project.id, displayedIndex)}
+        aria-label={`Open screenshot gallery for ${project.title}`}
+        className={PEEK_BUTTON_CLASS}
       >
-        <div aria-hidden="true" className="flex w-full flex-col gap-2.5">
+        <div aria-hidden="true" className="flex w-full flex-col gap-2">
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
-              Case study peek
+              Screenshot preview
             </span>
-            <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
-              Open 5-part case study
-              <ArrowUpRightIcon
-                className="size-3.5 shrink-0"
-                aria-hidden="true"
-              />
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                {displayedIndex + 1} / {screenshotCount}
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
+                Open gallery
+                <ArrowUpRightIcon
+                  className="size-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+              </span>
+            </div>
           </div>
 
-          <div
-            className={cn(
-              "grid w-full grid-cols-1 gap-2.5",
-              project.isFlagship && "sm:grid-cols-2 sm:gap-4",
-            )}
+          <AspectRatio
+            ratio={16 / 9}
+            className="overflow-hidden rounded-md border border-border bg-background"
           >
-            <div className="min-w-0">
-              <span className="block font-mono text-xs uppercase tracking-wider text-foreground">
-                Problem
-              </span>
-              <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                {project.caseStudy.problem}
-              </p>
-            </div>
-            <div className="min-w-0">
-              <span className="block font-mono text-xs uppercase tracking-wider text-foreground">
-                Results
-              </span>
-              <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                {project.caseStudy.results}
-              </p>
-            </div>
-          </div>
+            {isActive && (
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.div
+                  key={activeShot.src}
+                  initial={shouldReduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.25,
+                    ease: easings.easeOutExpo,
+                  }}
+                  className="relative size-full"
+                >
+                  <Image
+                    src={activeShot.src}
+                    alt=""
+                    fill
+                    unoptimized
+                    sizes="(min-width: 1024px) 520px, 90vw"
+                    className="object-contain"
+                  />
+                </motion.div>
+              </AnimatePresence>
+            )}
+          </AspectRatio>
+
+          <p className="truncate font-mono text-xs text-muted-foreground">
+            {activeShot.description}
+          </p>
         </div>
       </button>
     </div>
@@ -270,11 +357,11 @@ interface ProjectBentoCardProps {
   project: Project;
   delay?: number;
   onOpenCaseStudy: (projectId: string) => void;
-  onOpenGallery: (projectId: string) => void;
+  onOpenGallery: (projectId: string, initialIndex?: number) => void;
 }
 
 /**
- * Stationary bento grid project card with hover/focus-revealed Case Study peek.
+ * Stationary bento grid project card with hover/focus-revealed screenshot slideshow peek.
  */
 export function ProjectBentoCard({
   project,
@@ -282,58 +369,96 @@ export function ProjectBentoCard({
   onOpenCaseStudy,
   onOpenGallery,
 }: ProjectBentoCardProps) {
+  const [isPeekActive, setIsPeekActive] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  const handleActivate = () => {
+    setIsPeekActive(true);
+  };
+
+  const handleDeactivate = () => {
+    setIsPeekActive(false);
+    setSlideIndex(0);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      handleDeactivate();
+    }
+  };
+
+  const handleAdvanceSlide = useCallback(() => {
+    setSlideIndex((prev) =>
+      project.screenshots.length > 0
+        ? (prev + 1) % project.screenshots.length
+        : 0,
+    );
+  }, [project.screenshots.length]);
+
   return (
     <RevealOnScroll
       delay={delay}
-      className={cn("bento-tile h-full", project.bentoSpanClass)}
+      className={cn("h-full", project.bentoSpanClass)}
     >
-      <Card className="flex h-full flex-col gap-0 rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/45 focus-within:border-primary/45 [--card-spacing:--spacing(6)]">
-        <div className="relative flex flex-1 flex-col overflow-hidden">
-          {project.isFlagship ? (
-            <FlagshipTileContent project={project} />
-          ) : (
-            <>
-              <CardHeader className="pt-(--card-spacing) pb-4">
-                <div className="space-y-2">
-                  <span className="block font-mono text-xs uppercase tracking-widest text-tertiary">
-                    {project.category}
-                  </span>
-                  <CardTitle>
-                    <h3 className="font-heading text-2xl font-bold text-foreground">
-                      {project.title}
-                    </h3>
-                  </CardTitle>
-                </div>
-                {project.statusBadge && (
-                  <CardAction>
-                    <ProjectStatusBadge badge={project.statusBadge} />
-                  </CardAction>
-                )}
-              </CardHeader>
+      <div
+        className="bento-tile h-full"
+        onPointerEnter={handleActivate}
+        onPointerLeave={handleDeactivate}
+        onFocus={handleActivate}
+        onBlur={handleBlur}
+      >
+        <Card className="flex h-full flex-col gap-0 rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/45 focus-within:border-primary/45 [--card-spacing:--spacing(6)]">
+          <div className="relative flex flex-1 flex-col overflow-hidden">
+            {project.isFlagship ? (
+              <FlagshipTileContent project={project} />
+            ) : (
+              <>
+                <CardHeader className="pt-(--card-spacing) pb-4">
+                  <div className="space-y-2">
+                    <span className="block font-mono text-xs uppercase tracking-widest text-tertiary">
+                      {project.category}
+                    </span>
+                    <CardTitle>
+                      <h3 className="font-heading text-2xl font-bold text-foreground">
+                        {project.title}
+                      </h3>
+                    </CardTitle>
+                  </div>
+                  {project.statusBadge && (
+                    <CardAction>
+                      <ProjectStatusBadge badge={project.statusBadge} />
+                    </CardAction>
+                  )}
+                </CardHeader>
 
-              <CardContent className="flex flex-1 flex-col gap-5 pb-(--card-spacing)">
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {project.description}
-                </p>
-                <ProjectTechBadges tech={project.tech} className="mt-auto" />
-              </CardContent>
-            </>
-          )}
+                <CardContent className="flex flex-1 flex-col gap-5 pb-(--card-spacing)">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {project.description}
+                  </p>
+                  <ProjectTechBadges tech={project.tech} className="mt-auto" />
+                </CardContent>
+              </>
+            )}
 
-          <ProjectCaseStudyPeek
-            project={project}
-            onOpenCaseStudy={onOpenCaseStudy}
-          />
-        </div>
+            <ProjectScreenshotPeek
+              project={project}
+              isActive={isPeekActive}
+              activeIndex={slideIndex}
+              onAdvanceSlide={handleAdvanceSlide}
+              onOpenGallery={onOpenGallery}
+              onOpenCaseStudy={onOpenCaseStudy}
+            />
+          </div>
 
-        <CardFooter className="mt-auto flex flex-wrap items-center gap-2 border-border">
-          <ProjectActions
-            project={project}
-            onOpenCaseStudy={onOpenCaseStudy}
-            onOpenGallery={onOpenGallery}
-          />
-        </CardFooter>
-      </Card>
+          <CardFooter className="mt-auto flex flex-wrap items-center gap-2 border-border">
+            <ProjectActions
+              project={project}
+              onOpenCaseStudy={onOpenCaseStudy}
+              onOpenGallery={onOpenGallery}
+            />
+          </CardFooter>
+        </Card>
+      </div>
     </RevealOnScroll>
   );
 }

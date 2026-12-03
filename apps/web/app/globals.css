@@ -200,13 +200,14 @@ body {
   }
 }
 
-/* Dynamic Bento Case Study Peek */
+/* Hover Bento Screenshot Slideshow Peek */
 .bento-peek {
-  display: block;
+  display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .bento-peek {
+    display: block;
     position: absolute;
     inset-inline: 0;
     bottom: 0;

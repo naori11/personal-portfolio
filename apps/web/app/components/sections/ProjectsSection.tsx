@@ -17,6 +17,7 @@ export function ProjectsSection() {
   const [dialogState, setDialogState] = useState<{
     projectId: string;
     tab: ProjectDialogTab;
+    screenshotIndex: number;
   } | null>(null);
 
   const selectedProject =
@@ -26,11 +27,15 @@ export function ProjectsSection() {
       : null;
 
   const openCaseStudy = (projectId: string) => {
-    setDialogState({ projectId, tab: "case-study" });
+    setDialogState({ projectId, tab: "case-study", screenshotIndex: 0 });
   };
 
-  const openGallery = (projectId: string) => {
-    setDialogState({ projectId, tab: "screenshots" });
+  const openGallery = (projectId: string, initialIndex = 0) => {
+    setDialogState({
+      projectId,
+      tab: "screenshots",
+      screenshotIndex: initialIndex,
+    });
   };
 
   const closeDialog = () => {
@@ -78,6 +83,7 @@ export function ProjectsSection() {
       <ProjectCaseStudyDialog
         project={selectedProject}
         activeTab={dialogState?.tab ?? "case-study"}
+        initialScreenshotIndex={dialogState?.screenshotIndex ?? 0}
         onTabChange={(tab) =>
           setDialogState((prev) => (prev ? { ...prev, tab } : null))
         }
