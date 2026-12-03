@@ -554,4 +554,44 @@ describe("ProjectsSection", () => {
       expect(button).toHaveClass("min-h-11");
     }
   });
+
+  it("keeps Coffeetory 15-screenshot gallery constrained inside modal grid and tabs", () => {
+    render(<ProjectsSection />);
+
+    const coffeetoryHeading = screen.getByRole("heading", {
+      level: 3,
+      name: "Coffeetory POS",
+    });
+    const coffeetoryCard =
+      coffeetoryHeading.closest<HTMLElement>('[data-slot="card"]');
+    expect(coffeetoryCard).not.toBeNull();
+    if (!coffeetoryCard) return;
+
+    fireEvent.click(
+      within(coffeetoryCard).getByRole("button", { name: /screenshots/i }),
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("data-slot", "dialog-content");
+    expect(dialog).toHaveClass(
+      "grid-cols-[minmax(0,1fr)]",
+      "overflow-x-hidden",
+    );
+
+    const tabs = dialog.querySelector<HTMLElement>('[data-slot="tabs"]');
+    expect(tabs).not.toBeNull();
+    expect(tabs).toHaveClass("min-w-0", "w-full");
+
+    const activeTabPanel = Array.from(
+      dialog.querySelectorAll<HTMLElement>('[data-slot="tabs-content"]'),
+    ).find((panel) => !panel.hasAttribute("hidden"));
+    expect(activeTabPanel).toBeDefined();
+    expect(activeTabPanel).toHaveClass("min-w-0");
+
+    const thumbnailStrip = within(dialog).getByRole("group", {
+      name: "Screenshot thumbnails",
+    });
+    expect(thumbnailStrip).toHaveClass("overflow-x-auto");
+    expect(within(thumbnailStrip).getAllByRole("button")).toHaveLength(15);
+  });
 });

@@ -16,7 +16,6 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Carousel,
@@ -140,7 +139,7 @@ function ProjectCaseStudyDialogBody({
     <DialogContent
       showCloseButton={false}
       onKeyDown={handleDialogKeyDown}
-      className="max-h-[92vh] overflow-y-auto rounded-lg border border-border bg-popover p-4 ring-0 shadow-none sm:max-w-5xl sm:p-6"
+      className="max-h-[92vh] grid-cols-[minmax(0,1fr)] overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-popover p-4 ring-0 shadow-none sm:max-w-4xl sm:p-6"
     >
       <DialogHeader className="flex-row items-start justify-between gap-4 border-b border-border pb-4">
         <div className="min-w-0 space-y-1.5">
@@ -185,7 +184,7 @@ function ProjectCaseStudyDialogBody({
             onTabChange(value);
           }
         }}
-        className="gap-4"
+        className="min-w-0 w-full gap-4"
       >
         <TabsList className="w-fit p-1 group-data-horizontal/tabs:h-auto">
           <TabsTrigger
@@ -209,7 +208,7 @@ function ProjectCaseStudyDialogBody({
           )}
         </TabsList>
 
-        <TabsContent value="case-study" className="space-y-4">
+        <TabsContent value="case-study" className="min-w-0 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {project.tech.map((item) => (
@@ -283,7 +282,7 @@ function ProjectCaseStudyDialogBody({
         </TabsContent>
 
         {hasScreenshots && (
-          <TabsContent value="screenshots" className="space-y-4">
+          <TabsContent value="screenshots" className="min-w-0 space-y-4">
             <Carousel
               key={project.id}
               setApi={setCarouselApi}
@@ -297,15 +296,15 @@ function ProjectCaseStudyDialogBody({
                 <CarouselContent className="ml-0">
                   {project.screenshots.map((screenshot, idx) => (
                     <CarouselItem key={screenshot.src} className="pl-0">
-                      <AspectRatio ratio={16 / 9} className="bg-background">
+                      <div className="relative h-[44vh] max-h-[440px] min-h-[220px] w-full bg-background">
                         <Image
                           src={screenshot.src}
                           alt={`${project.title} screenshot ${idx + 1}${screenshot.description ? `: ${screenshot.description}` : ""}`}
                           fill
-                          sizes="(min-width: 1024px) 920px, 92vw"
+                          sizes="(min-width: 1024px) 840px, 92vw"
                           className="object-contain"
                         />
-                      </AspectRatio>
+                      </div>
                     </CarouselItem>
                   ))}
                 </CarouselContent>
@@ -338,7 +337,7 @@ function ProjectCaseStudyDialogBody({
 
             {project.screenshots.length > 1 && (
               <div
-                className="flex gap-2 overflow-x-auto pb-1"
+                className="flex w-full max-w-full gap-2 overflow-x-auto pb-2"
                 role="group"
                 aria-label="Screenshot thumbnails"
               >
