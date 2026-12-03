@@ -6,6 +6,8 @@ import { Footer } from "../components/Footer";
 import { MotionProvider } from "../components/MotionProvider";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { ParticleBackground } from "../components/ParticleBackground";
+import { LaunchLoader } from "../components/LaunchLoader";
+import { introInitScript } from "../components/launch-loader-state";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -42,11 +44,13 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introInitScript }} />
       </head>
       <body
         className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans selection:bg-primary/30`}
       >
         <ThemeProvider>
+          <LaunchLoader />
           <ParticleBackground />
           <a
             href="#main-content"

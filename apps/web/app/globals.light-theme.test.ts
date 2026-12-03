@@ -205,4 +205,16 @@ describe(":root.light Architectural Paper & Midnight Ink palette", () => {
     expect(contrastRatio(input, card)).toBeGreaterThanOrEqual(3.0);
     expect(contrastRatio(input, bg)).toBeGreaterThanOrEqual(3.0);
   });
+
+  it("defines the pre-hydration intro cover rule without hiding content permanently", () => {
+    const css = readGlobalsCss();
+    const introCoverMatch = css.match(
+      /html\[data-intro="pending"\]\s*body::before\s*\{([\s\S]*?)\}/,
+    );
+    expect(introCoverMatch?.[1]).toBeDefined();
+    const introCoverBlock = introCoverMatch![1];
+    expect(introCoverBlock).toContain("background: var(--background);");
+    expect(introCoverBlock).toContain("z-index: 55;");
+    expect(css).not.toContain("visibility: hidden");
+  });
 });
