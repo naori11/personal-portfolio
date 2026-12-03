@@ -42,7 +42,7 @@ import {
 export const HOVER_SLIDE_INTERVAL_MS = 2500;
 
 const PEEK_BUTTON_CLASS =
-  "flex min-h-11 w-full cursor-pointer flex-col gap-2 border-t border-primary/35 bg-popover px-(--card-spacing) py-3 text-left transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+  "flex h-full min-h-11 w-full cursor-pointer flex-col gap-3 bg-popover p-(--card-spacing) text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
 /**
  * Renders the project lifecycle status pill with WCAG AA tone styling.
@@ -215,18 +215,26 @@ function ProjectScreenshotPeek({
           aria-label={`Open 5-part case study for ${project.title}`}
           className={PEEK_BUTTON_CLASS}
         >
-          <div aria-hidden="true" className="flex w-full flex-col gap-2">
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
-                Screenshots pending
-              </span>
-              <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
-                Open 5-part case study
-                <ArrowUpRightIcon
-                  className="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-              </span>
+          <div
+            aria-hidden="true"
+            className="flex h-full w-full flex-col justify-between gap-4"
+          >
+            <div className="space-y-1.5">
+              <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
+                  Screenshots pending
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
+                  Open 5-part case study
+                  <ArrowUpRightIcon
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+              <p className="font-heading text-lg font-bold text-foreground">
+                {project.title}
+              </p>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Preview screenshots are pending. Open the case study for
@@ -246,31 +254,34 @@ function ProjectScreenshotPeek({
         aria-label={`Open screenshot gallery for ${project.title}`}
         className={PEEK_BUTTON_CLASS}
       >
-        <div aria-hidden="true" className="flex w-full flex-col gap-2">
-          <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
-              Screenshot preview
-            </span>
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                {displayedIndex + 1} / {screenshotCount}
+        <div
+          aria-hidden="true"
+          className="flex h-full min-h-0 w-full flex-col gap-3"
+        >
+          <div className="shrink-0 space-y-1">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs uppercase tracking-wider text-tertiary">
+                Screenshot preview
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
-                Open gallery
-                <ArrowUpRightIcon
-                  className="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                  {displayedIndex + 1} / {screenshotCount}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-primary">
+                  Open gallery
+                  <ArrowUpRightIcon
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
             </div>
+            <p className="truncate font-heading text-base font-bold text-foreground">
+              {project.title}
+            </p>
           </div>
 
-          <div
-            className={cn(
-              "relative w-full overflow-hidden rounded-md border border-border bg-background",
-              project.isFlagship ? "h-56" : "h-36",
-            )}
-          >
+          <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-md border border-border bg-background">
             {isActive && (
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.div
@@ -302,7 +313,7 @@ function ProjectScreenshotPeek({
             )}
           </div>
 
-          <p className="truncate font-mono text-xs text-muted-foreground">
+          <p className="shrink-0 truncate font-mono text-xs text-muted-foreground">
             {activeShot.description}
           </p>
         </div>

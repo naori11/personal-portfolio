@@ -209,11 +209,10 @@ body {
   .bento-peek {
     display: block;
     position: absolute;
-    inset-inline: 0;
-    bottom: 0;
+    inset: 0;
     z-index: 10;
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
     pointer-events: none;
     background-color: var(--popover);
     transition:

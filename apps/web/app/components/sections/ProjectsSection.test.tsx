@@ -247,6 +247,9 @@ describe("ProjectsSection", () => {
       expect(within(peek).getByText(/screenshot preview/i)).toBeInTheDocument();
       expect(within(peek).getByText("1 / 4")).toBeInTheDocument();
       expect(
+        within(peek).getByText("Cloud Portfolio IaC - JUVAN.TECH"),
+      ).toBeInTheDocument();
+      expect(
         within(peek).getByText("Homepage - Terminal-inspired UI"),
       ).toBeInTheDocument();
 
@@ -442,6 +445,7 @@ describe("ProjectsSection", () => {
     fireEvent.pointerEnter(tile);
 
     expect(within(peek).getByText(/screenshots pending/i)).toBeInTheDocument();
+    expect(within(peek).getByText("AI Code Reviewer")).toBeInTheDocument();
 
     fireEvent.click(
       within(peek).getByRole("button", {
