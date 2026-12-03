@@ -211,3 +211,39 @@ html[data-intro="pending"] body::before {
     @apply bg-background text-foreground;
   }
 }
+
+/* Hover Bento Screenshot Slideshow Peek */
+.bento-peek {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-peek {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    background-color: var(--popover);
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1) 0ms,
+      opacity 160ms ease 0ms;
+  }
+
+  .bento-tile:hover .bento-peek,
+  .bento-tile:focus-within .bento-peek {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition-delay: 60ms, 60ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-peek {
+    transform: none;
+    transition: none;
+  }
+}
