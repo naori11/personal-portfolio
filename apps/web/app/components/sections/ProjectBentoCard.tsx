@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState, type FocusEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type FocusEvent,
+  type PointerEvent,
+} from "react";
 import {
   ArrowSquareOutIcon,
   ArrowUpRightIcon,
@@ -12,7 +18,6 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -180,7 +185,10 @@ function ProjectScreenshotPeek({
   const screenshotCount = project.screenshots.length;
 
   useEffect(() => {
-    if (!isActive || screenshotCount <= 1 || shouldReduceMotion) {
+    const prefersReducedMotion =
+      shouldReduceMotion ||
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    if (!isActive || screenshotCount <= 1 || prefersReducedMotion) {
       return;
     }
 
@@ -257,35 +265,42 @@ function ProjectScreenshotPeek({
             </div>
           </div>
 
-          <AspectRatio
-            ratio={16 / 9}
-            className="overflow-hidden rounded-md border border-border bg-background"
+          <div
+            className={cn(
+              "relative w-full overflow-hidden rounded-md border border-border bg-background",
+              project.isFlagship ? "h-56" : "h-36",
+            )}
           >
             {isActive && (
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.div
                   key={activeShot.src}
-                  initial={shouldReduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                  initial={
+                    shouldReduceMotion ? false : { x: "100%", opacity: 0.4 }
+                  }
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={
+                    shouldReduceMotion
+                      ? undefined
+                      : { x: "-100%", opacity: 0.4 }
+                  }
                   transition={{
-                    duration: shouldReduceMotion ? 0 : 0.25,
+                    duration: shouldReduceMotion ? 0 : 0.35,
                     ease: easings.easeOutExpo,
                   }}
-                  className="relative size-full"
+                  className="absolute inset-0"
                 >
                   <Image
                     src={activeShot.src}
                     alt=""
                     fill
-                    unoptimized
                     sizes="(min-width: 1024px) 520px, 90vw"
                     className="object-contain"
                   />
                 </motion.div>
               </AnimatePresence>
             )}
-          </AspectRatio>
+          </div>
 
           <p className="truncate font-mono text-xs text-muted-foreground">
             {activeShot.description}
@@ -369,21 +384,34 @@ export function ProjectBentoCard({
   onOpenCaseStudy,
   onOpenGallery,
 }: ProjectBentoCardProps) {
-  const [isPeekActive, setIsPeekActive] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
+  const isPeekActive = isHovered || isFocused;
 
-  const handleActivate = () => {
-    setIsPeekActive(true);
+  const handlePointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "touch") {
+      setIsHovered(true);
+    }
   };
 
-  const handleDeactivate = () => {
-    setIsPeekActive(false);
-    setSlideIndex(0);
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    if (!isFocused) {
+      setSlideIndex(0);
+    }
+  };
+
+  const handleFocus = () => {
+    setIsFocused(true);
   };
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-      handleDeactivate();
+      setIsFocused(false);
+      if (!isHovered) {
+        setSlideIndex(0);
+      }
     }
   };
 
@@ -402,9 +430,9 @@ export function ProjectBentoCard({
     >
       <div
         className="bento-tile h-full"
-        onPointerEnter={handleActivate}
-        onPointerLeave={handleDeactivate}
-        onFocus={handleActivate}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onFocus={handleFocus}
         onBlur={handleBlur}
       >
         <Card className="flex h-full flex-col gap-0 rounded-lg border border-border bg-card py-0 ring-0 shadow-none transition-colors hover:border-primary/45 focus-within:border-primary/45 [--card-spacing:--spacing(6)]">

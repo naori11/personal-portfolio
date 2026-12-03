@@ -11,7 +11,7 @@ import { allProjects } from "./projects-data";
 
 /**
  * Portfolio projects section presenting all 5 projects in a 12-column bento grid
- * with hover-revealed Case Study peeks and a unified Case Study / Screenshots modal.
+ * with hover-revealed screenshot slideshow peeks and a unified Case Study / Screenshots modal.
  */
 export function ProjectsSection() {
   const [dialogState, setDialogState] = useState<{

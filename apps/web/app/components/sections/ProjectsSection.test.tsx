@@ -1,6 +1,22 @@
+import { createElement } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectsSection } from "./ProjectsSection";
+
+vi.mock("next/image", () => ({
+  default: ({
+    src,
+    alt,
+    className,
+    sizes,
+  }: {
+    src: string;
+    alt: string;
+    className?: string;
+    sizes?: string;
+    fill?: boolean;
+  }) => createElement("img", { src, alt, className, sizes }),
+}));
 
 const CASE_STUDY_SECTION_HEADINGS = [
   /^Problem$/i,
@@ -256,6 +272,112 @@ describe("ProjectsSection", () => {
 
       fireEvent.pointerLeave(tile);
       expect(peek.querySelector("img")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the screenshot peek active across pointerLeave while keyboard focus remains inside the tile", () => {
+    vi.useFakeTimers();
+    try {
+      render(<ProjectsSection />);
+
+      const heading = screen.getByRole("heading", {
+        level: 3,
+        name: "Cloud Portfolio IaC - JUVAN.TECH",
+      });
+      const tile = heading.closest<HTMLElement>(".bento-tile");
+      expect(tile).not.toBeNull();
+      if (!tile) return;
+
+      const peek = tile.querySelector<HTMLElement>(".bento-peek");
+      expect(peek).not.toBeNull();
+      if (!peek) return;
+
+      const caseStudyButton = within(tile).getByRole("button", {
+        name: /case study/i,
+      });
+
+      fireEvent.focus(caseStudyButton);
+      expect(peek.querySelector("img")).toHaveAttribute(
+        "src",
+        expect.stringContaining("/assets/projects/juvan.tech/homepage.png"),
+      );
+      expect(within(peek).getByText("1 / 4")).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(within(peek).getByText("2 / 4")).toBeInTheDocument();
+
+      // Mouse sweeps over and leaves the tile while keyboard focus remains inside.
+      fireEvent.pointerEnter(tile);
+      fireEvent.pointerLeave(tile);
+
+      const activeImgSrcs = Array.from(peek.querySelectorAll("img")).map(
+        (img) => img.getAttribute("src") ?? "",
+      );
+      expect(
+        activeImgSrcs.some((src) =>
+          src.includes("/assets/projects/juvan.tech/projects.png"),
+        ),
+      ).toBe(true);
+      expect(within(peek).getByText("2 / 4")).toBeInTheDocument();
+
+      // Moving focus to another control inside the same tile keeps the peek active.
+      const galleryButton = within(peek).getByRole("button", {
+        name: /open screenshot gallery/i,
+      });
+      fireEvent.blur(caseStudyButton, { relatedTarget: galleryButton });
+      fireEvent.focus(galleryButton);
+      expect(peek.querySelector("img")).not.toBeNull();
+
+      // Blurring outside the tile deactivates the peek.
+      fireEvent.blur(galleryButton, { relatedTarget: document.body });
+      expect(peek.querySelector("img")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not auto-advance the hover slideshow when prefers-reduced-motion is enabled", () => {
+    vi.useFakeTimers();
+    try {
+      Object.defineProperty(window, "matchMedia", {
+        writable: true,
+        value: vi.fn().mockImplementation((query: string) => ({
+          matches: query === "(prefers-reduced-motion: reduce)",
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        })),
+      });
+
+      render(<ProjectsSection />);
+
+      const heading = screen.getByRole("heading", {
+        level: 3,
+        name: "Cloud Portfolio IaC - JUVAN.TECH",
+      });
+      const tile = heading.closest<HTMLElement>(".bento-tile");
+      expect(tile).not.toBeNull();
+      if (!tile) return;
+
+      const peek = tile.querySelector<HTMLElement>(".bento-peek");
+      expect(peek).not.toBeNull();
+      if (!peek) return;
+
+      fireEvent.pointerEnter(tile);
+      expect(within(peek).getByText("1 / 4")).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(within(peek).getByText("1 / 4")).toBeInTheDocument();
+      expect(peek.querySelector("img")).toHaveAttribute(
+        "src",
+        expect.stringContaining("/assets/projects/juvan.tech/homepage.png"),
+      );
     } finally {
       vi.useRealTimers();
     }
