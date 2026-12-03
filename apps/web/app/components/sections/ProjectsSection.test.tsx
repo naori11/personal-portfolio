@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectsSection } from "./ProjectsSection";
 
@@ -184,7 +184,7 @@ describe("ProjectsSection", () => {
     }
   });
 
-  it("renders a Case Study peek preview on each card without adding extra badges", () => {
+  it("preserves exact TechBadge and status badge counts with a bento-peek region on each card", () => {
     render(<ProjectsSection />);
 
     const expectedCards = [
@@ -203,21 +203,136 @@ describe("ProjectsSection", () => {
 
       const peek = card.querySelector<HTMLElement>(".bento-peek");
       expect(peek).not.toBeNull();
-      if (!peek) return;
-
-      expect(
-        within(peek).getAllByText(/\bproblem\b/i).length,
-      ).toBeGreaterThanOrEqual(1);
-      expect(
-        within(peek).getAllByText(/\bresults\b/i).length,
-      ).toBeGreaterThanOrEqual(1);
-      expect(
-        within(card).getAllByRole("button", { name: /case study/i }).length,
-      ).toBeGreaterThanOrEqual(1);
       expect(card.querySelectorAll('[data-slot="badge"]')).toHaveLength(
         expectedBadgeCount,
       );
     }
+  });
+
+  it("shows a hover screenshot slideshow peek that auto-advances and unmounts on pointer leave", () => {
+    vi.useFakeTimers();
+    try {
+      render(<ProjectsSection />);
+
+      const heading = screen.getByRole("heading", {
+        level: 3,
+        name: "Cloud Portfolio IaC - JUVAN.TECH",
+      });
+      const tile = heading.closest<HTMLElement>(".bento-tile");
+      expect(tile).not.toBeNull();
+      if (!tile) return;
+
+      const peek = tile.querySelector<HTMLElement>(".bento-peek");
+      expect(peek).not.toBeNull();
+      if (!peek) return;
+
+      fireEvent.pointerEnter(tile);
+
+      expect(within(peek).getByText(/screenshot preview/i)).toBeInTheDocument();
+      expect(within(peek).getByText("1 / 4")).toBeInTheDocument();
+      expect(
+        within(peek).getByText("Homepage - Terminal-inspired UI"),
+      ).toBeInTheDocument();
+
+      const previewImg = peek.querySelector("img");
+      expect(previewImg).not.toBeNull();
+      expect(previewImg).toHaveAttribute(
+        "src",
+        expect.stringContaining("/assets/projects/juvan.tech/homepage.png"),
+      );
+
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(within(peek).getByText("2 / 4")).toBeInTheDocument();
+      expect(
+        within(peek).getByText("Projects Page - Portfolio Overview"),
+      ).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(2500 * 3);
+      });
+      expect(within(peek).getByText("1 / 4")).toBeInTheDocument();
+
+      fireEvent.pointerLeave(tile);
+      expect(peek.querySelector("img")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("opens the dialog on the Screenshots tab at the previewed slide when clicking the hovered peek", () => {
+    vi.useFakeTimers();
+    try {
+      render(<ProjectsSection />);
+
+      const heading = screen.getByRole("heading", {
+        level: 3,
+        name: "Cloud Portfolio IaC - JUVAN.TECH",
+      });
+      const tile = heading.closest<HTMLElement>(".bento-tile");
+      expect(tile).not.toBeNull();
+      if (!tile) return;
+
+      const peek = tile.querySelector<HTMLElement>(".bento-peek");
+      expect(peek).not.toBeNull();
+      if (!peek) return;
+
+      fireEvent.pointerEnter(tile);
+      act(() => {
+        vi.advanceTimersByTime(2500);
+      });
+      expect(within(peek).getByText("2 / 4")).toBeInTheDocument();
+
+      fireEvent.click(
+        within(peek).getByRole("button", { name: /open screenshot gallery/i }),
+      );
+
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toBeInTheDocument();
+      expect(
+        within(dialog).getByRole("tab", { name: /screenshots/i }),
+      ).toHaveAttribute("aria-selected", "true");
+      expect(within(dialog).getByText("2 / 4")).toBeInTheDocument();
+      expect(
+        within(dialog).getByRole("button", { name: "View screenshot 2" }),
+      ).toHaveAttribute("aria-current", "true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("renders a Screenshots pending fallback on zero-screenshot cards and opens the Case Study tab", () => {
+    render(<ProjectsSection />);
+
+    const heading = screen.getByRole("heading", {
+      level: 3,
+      name: "AI Code Reviewer",
+    });
+    const tile = heading.closest<HTMLElement>(".bento-tile");
+    expect(tile).not.toBeNull();
+    if (!tile) return;
+
+    const peek = tile.querySelector<HTMLElement>(".bento-peek");
+    expect(peek).not.toBeNull();
+    if (!peek) return;
+
+    fireEvent.pointerEnter(tile);
+
+    expect(within(peek).getByText(/screenshots pending/i)).toBeInTheDocument();
+
+    fireEvent.click(
+      within(peek).getByRole("button", {
+        name: "Open 5-part case study for AI Code Reviewer",
+      }),
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("tab", { name: /case study/i }),
+    ).toHaveAttribute("aria-selected", "true");
+    expectCaseStudySections(dialog);
   });
 
   it("opens and closes the unified 5-part Case Study dialog", () => {
